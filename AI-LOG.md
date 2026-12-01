@@ -81,3 +81,15 @@ Kept: the gate run (`RUNS=2 BURSTS=3`, commit `6fabe2a`, folder `results/2026120
 Changed: `summary.md` ranges are now `[min, max]`, because the gate's negative p95 delta printed as `-208.3–-192.9`. `npm test` now runs every test (`node --test`), so A's lock tests run too. The assistant also edited A's parts of the contract (§4, the A-owned §6 values) and the README; we reverted those so A makes them, and sent A the gate numbers and suggested values instead.
 Rejected: tuning anything after seeing that the lock *lowers* p95 (271.7 → 71.1 ms in the gate run) instead of adding to it. Plan §0.3 says not to tune a result away. The cause is pool queueing (50 requests per instance through `PG_POOL_SIZE` = 10 → 5 rounds of 50 ms); it belongs in REPORT's Limits section.
 By hand: read A's lock code against contract §4 (`SET NX PX`, token, Lua compare-and-delete, poll and timeout fallback, baseline path unchanged); found the L2 double-check missing from the contract and passed it to A.
+
+## 2026-12-01 — fact-check list (plan §4)
+Tool: Claude Code (web fetch of official pages, npm registry, GitHub API, the installed package's type definitions).
+Asked for: every version, date and API fact we rely on, checked against an official source with the date read.
+Kept: `docs/sources.md`, which has 8 version facts and 14 behaviour facts, each with its URL and a short quote. Where possible, facts were also checked on the running stack: `node -v`, `redis-server --version`, `postgres --version` in the containers, and `docker inspect` showing that the `cpus`/`mem_limit` values really are applied.
+Changed: four statements the assistant had written earlier (contract, code, README) did not match the sources:
+- M1: the contract said `pg_stat_statements` only sees the connected database. The PostgreSQL 17 docs say it "tracks statistics across all databases of the server". The number was still right, because the harness filters on `dbid`.
+- M2: the contract said `pg_sleep` "uses no CPU". The docs only say the process sleeps, so this is now stated as our assumption.
+- M3: the app's lock code uses `set(…, { NX: true, PX })` and `quit()`. Both are marked `@deprecated` in node-redis 6.4.0's own type definitions (`SET.d.ts`) and in its v4-to-v5 migration guide. We caught this by reading the installed package's types, not the assistant's summary.
+- M4: `node:22.20.0-alpine` is no longer in Docker Hub's supported-tag list, and Node 22 has been in Maintenance LTS since 2025-10-21.
+Rejected: the fetch tool's own page summaries in two places where they contradicted the page text. It claimed there was "no 6.4.0 release" on the node-redis releases page, but the page text lists it as Latest. It claimed "no release date" on the PostgreSQL 17.12 page, but the page says 2026-11-12. We kept the verbatim text. The tool could not resolve redis.io, so those pages were read with curl instead.
+By hand: TODO (who read which page / ran which command)
