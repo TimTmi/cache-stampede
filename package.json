@@ -11,7 +11,7 @@
     "start": "node app/src/server.js",
     "measure": "node scripts/measure.js",
     "summarize": "node scripts/summarize.js",
-    "test": "node --test harness/"
+    "test": "node --test"
   },
   "dependencies": {
     "pg": "8.23.1",
