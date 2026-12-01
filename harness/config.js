@@ -20,6 +20,12 @@ export const RUNS = envInt('RUNS', 10); // per mode, order ABAB…
 export const PAUSE_MS = 500; // TBD in pilot, then frozen
 export const COLD_RETRIES = 3; // a burst whose cold check fails this many times aborts the run
 
-// Must match docker-compose.yml (A).
-export const REDIS_URL = process.env.REDIS_URL ?? 'redis://127.0.0.1:6379';
-export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/postgres';
+// Same env vars and defaults as docker-compose.yml, so one override (e.g. PG_HOST_PORT when
+// 5432 is taken) changes both. `||` matches Compose's `${VAR:-default}`: empty counts as unset.
+// The database name matters: the pg_stat_statements count only sees queries in this database.
+const env = (name, fallback) => process.env[name] || fallback;
+const enc = encodeURIComponent;
+
+export const REDIS_URL = `redis://127.0.0.1:${env('REDIS_HOST_PORT', '6379')}`;
+export const DATABASE_URL = `postgres://${enc(env('PGUSER', 'stampede'))}:${enc(env('PGPASSWORD', 'stampede'))}`
+  + `@127.0.0.1:${env('PG_HOST_PORT', '5432')}/${enc(env('PGDATABASE', 'stampede'))}`;
