@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node app/src/server.js",
     "measure": "node scripts/measure.js",
-    "summarize": "node scripts/summarize.js"
+    "summarize": "node scripts/summarize.js",
+    "test": "node --test harness/"
   },
   "dependencies": {
     "pg": "8.23.1",

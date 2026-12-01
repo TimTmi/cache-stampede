@@ -33,7 +33,9 @@ machine (CPU, RAM, OS), dataset, load generator.
 ## Results
 
 TODO: ≥5 runs, median and spread. Baseline vs change:
-PostgreSQL queries per expiry, p95 latency (ms) over the burst, hit rate per tier (L1, L2).
+PostgreSQL queries per expiry, p95 latency (ms) over the burst, hit rate per tier (L1, L2, DB)
+over the burst window. Say next to the table why L1 = 0 there: every L1 is empty when the burst
+starts, and all 200 requests check L1 before the first refill can fill it (contract §8).
 
 ## Recommendation
 
@@ -41,7 +43,8 @@ TODO: what changed and by how much, what it costs, and when **not** to use it.
 
 ## Limits of the measurement
 
-TODO: what would change the result.
+TODO: what would change the result. Include: hit rate is measured over the expiry burst only;
+steady-state hit rate (mixed keys, real TTLs) was not measured.
 
 ## Sources
 

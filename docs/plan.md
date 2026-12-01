@@ -63,7 +63,7 @@ This contract is what lets A and B work in parallel from day 1. B builds against
 4. Release 200 requests at once (a promise barrier), round-robin over the 4 instances (50 each). Time each request client-side with `performance.now()`.
 5. When all 200 are done: collect `/metrics` from all 4, compute the `pg_stat_statements` delta, write one JSON line per burst (all 200 latencies + sources + counters).
 
-**Per burst:** `dbQueries` (from `pg_stat_statements`, cross-checked against the sum of the app counters; log both), `p95` over exactly those 200 latencies (nearest-rank), and the share of requests served from L1, L2 and DB (this is the hit rate per tier).
+**Per burst:** `dbQueries` (from `pg_stat_statements`, cross-checked against the sum of the app counters; log both), `p95` over exactly those 200 latencies (nearest-rank; a failed request counts as infinitely slow, see contract §8), and the share of requests served from L1, L2 and DB (this is the hit rate per tier; burst window only, so L1 = 0 by construction, see contract §8).
 **Per run:** the median of each value over the measured bursts. Warm-up bursts are logged but flagged `warmup:true` and left out.
 **Report:** median across runs, with spread = min–max (also the IQR if you have ≥8 runs). Plan for **10 runs per mode** (≥5 is the minimum). Order the runs **ABAB…** so drift on the machine hits both modes equally.
 **Headline shape:** "baseline N → lock M Postgres queries per expiry; p95 +X ms (median of 10 runs, range a–b)". A negative p95 cost, or no gain at all, is a valid result. Don't tune it away.
@@ -161,10 +161,10 @@ Every one of these needs an **official URL and the date read** in REPORT → Sou
 - **Question** (as decided). **Setup:** versions, machine (CPU, RAM, OS, Docker version), dataset, load shape.
 - **Baseline vs change:** one sentence each + "`REFILL_LOCK` is the only difference".
 - **Held fixed:** the full list of frozen values from §0.2, plus the procedure for getting a cold state.
-- **Results table:** queries/expiry, p95 ms, L1/L2/DB share, each as median [min–max] over N runs, both modes; second-machine row from the fresh-clone run. Point each number at its file under `results/`.
+- **Results table:** queries/expiry, p95 ms, L1/L2/DB share over the burst window (one sentence on why L1 = 0), each as median [min–max] over N runs, both modes; second-machine row from the fresh-clone run. Point each number at its file under `results/`.
 - **Cost of the lock:** p95 delta, extra Redis round-trips per request, code complexity (lines added, failure modes: lock holder crashes → waiters wait until `waitMax`/`lockTtl`).
 - **When NOT to use it:** cheap queries (a stampede costs little), low concurrency on a key, single instance (a JS-level singleflight does the same job without Redis), latency-critical paths where waiting on a lock is worse than extra DB load, keys that are never hot. **Alternative not measured:** per-instance singleflight (caps the stampede at 4 queries with no Redis lock), early/probabilistic refresh, stale-while-revalidate.
-- **Limits:** expiry is *simulated* by deleting from both tiers (a real TTL expiry has L1s expiring at different times); one machine, all containers sharing the CPU; synthetic query cost; pool size and `pollMs`/`waitMax` strongly shape both numbers; 200-request burst only, no steady-state traffic; results on another machine (cite the fresh-clone run).
+- **Limits:** expiry is *simulated* by deleting from both tiers (a real TTL expiry has L1s expiring at different times); one machine, all containers sharing the CPU; synthetic query cost; pool size and `pollMs`/`waitMax` strongly shape both numbers; 200-request burst only, no steady-state traffic, so no steady-state hit rate (L1 = 0 in the burst window by construction); results on another machine (cite the fresh-clone run).
 - **Sources:** §4 list, each as "fact — URL (read YYYY-MM-DD)".
 
 Slides: ~8 slides for 8 min. Question → setup diagram → method/cold check → **headline number** (big, with unit + spread) → per-tier hit rate → cost → when not to use → recommendation. Every number on a slide has a small `results/...` path under it. Each person presents about half.
