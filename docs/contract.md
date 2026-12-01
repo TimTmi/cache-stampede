@@ -127,4 +127,6 @@ One burst line:
 
 Stats: p95 = nearest-rank over exactly the 200 latencies of one burst. Per run = median over the measured bursts. Reported = median across runs, spread = min–max (plus IQR). Per-tier hit rate = share of the 200 sources that are `l1`, `l2` + `l2-wait`, and `db` + `db-timeout` (the split is also listed).
 
+**Hit rate is measured over the burst window only** (decided 2026-12-01 by both members). The L1 share there is 0 in both modes by construction: every L1 is empty when the burst starts, and all 200 requests check L1 before the first refill (≥ `QUERY_COST_MS`) can fill it. So the burst-window split is L2 vs DB, which is the stampede itself. REPORT states why L1 = 0 next to the numbers and lists steady-state hit rate under Limits. No steady-state phase is added (it would be a second experiment).
+
 `npm run measure` runs everything and prints `summary.md`. `npm run summarize -- results/<dir>` rebuilds `summary.*` from the JSONL without Docker.
