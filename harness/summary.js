@@ -108,8 +108,8 @@ const signed = (v, d) => (v > 0 ? '+' : '') + num(v, d);
 
 function cell(s, fmt, showIqr) {
   if (!s) return '—';
-  const base = `${fmt(s.median)} [${fmt(s.min)}–${fmt(s.max)}]`;
-  return showIqr ? `${base} (IQR ${fmt(s.q1)}–${fmt(s.q3)})` : base;
+  const base = `${fmt(s.median)} [${fmt(s.min)}, ${fmt(s.max)}]`;
+  return showIqr ? `${base} (IQR ${fmt(s.q1)}, ${fmt(s.q3)})` : base;
 }
 
 export function toMarkdown(summary, dirLabel) {
@@ -132,7 +132,7 @@ export function toMarkdown(summary, dirLabel) {
     `Machine: ${m.cpuModel}, ${m.cpuCount} CPUs, ${m.totalMemGiB} GiB · ${m.os} · Docker ${m.docker}, Compose ${m.compose}`,
     `Load: ${b?.runs ?? 0} baseline + ${l?.runs ?? 0} lock runs (ABAB), ${h.BURSTS} measured + ${h.WARMUP_BURSTS} warm-up bursts per run, ${h.CONCURRENCY} concurrent requests per burst.`,
     '',
-    `Each cell: median across runs [min–max]${iqr ? ' (IQR)' : ''}. A run's value is the median over its measured bursts; warm-up bursts are left out.`,
+    `Each cell: median across runs [min, max]${iqr ? ' (IQR q1, q3)' : ''}. A run's value is the median over its measured bursts; warm-up bursts are left out.`,
     '',
     '## Headline',
     '',

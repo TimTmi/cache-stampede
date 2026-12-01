@@ -89,7 +89,7 @@ test('a run whose config differs in anything but REFILL_LOCK is flagged', () => 
 
 test('markdown shows the headline numbers', () => {
   const md = toMarkdown(summarize(full, lines), 'results/x');
-  assert.match(md, /Queries saved per expiry: \*\*199 \[199–199\]\*\*/);
-  assert.match(md, /p95 added by the lock: \*\*\+60 \[\+50–\+70\] ms\*\*/);
+  assert.match(md, /Queries saved per expiry: \*\*199 \[199, 199\]\*\*/);
+  assert.match(md, /p95 added by the lock: \*\*\+60 \[\+50, \+70\] ms\*\*/);
   assert.doesNotMatch(md, /Warning/);
 });
