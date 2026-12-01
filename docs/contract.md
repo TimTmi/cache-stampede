@@ -17,9 +17,9 @@ Everything else is identical: same image, same code, same config values (§6). E
 
 | Service | Image | Host port | Notes |
 |---|---|---|---|
-| `postgres` | exact tag, checked on Docker Hub | 5432 | `shared_preload_libraries=pg_stat_statements`; an init script creates the extension, the table and the seed data |
-| `redis` | exact tag, checked on Docker Hub | 6379 | no persistence (`--save "" --appendonly no`) |
-| `app1`–`app4` | built from `./app`, one image | 3001–3004 | `REFILL_LOCK` comes from the env |
+| `postgres` | `postgres:17.12-alpine` | 5432 | `shared_preload_libraries=pg_stat_statements`; an init script creates the extension, the table and the seed data |
+| `redis` | `redis:7.4.12-alpine` | 6379 | no persistence (`--save "" --appendonly no`) |
+| `app1`–`app4` | built from `./app` (`node:22.20.0-alpine`), one image | 3001–3004 | `REFILL_LOCK` comes from the env |
 
 The harness runs on the host and connects through the published ports with the same env vars and defaults as `docker-compose.yml`: `PGUSER` / `PGPASSWORD` / `PGDATABASE` (default `stampede` each), `PG_HOST_PORT` (5432), `REDIS_HOST_PORT` (6379). It must use the app's database, because its `pg_stat_statements` count only sees queries in the database it is connected to.
 
@@ -80,24 +80,24 @@ Every item query the app runs = `dbQueries + dbTimeoutQueries`. The harness chec
 
 ## 6. Fixed values (one config module in the app; harness constants in one module)
 
-`TBD` = chosen in the pilot, then frozen at the `measure-v1` tag. The final values go into `REPORT.md` → Held fixed and into every `meta.json`.
+Frozen after the 2026-12-01 pilot (`3 runs/mode × 10 bursts` completed in 2m 07s → ~6.4 min projected for 10 runs/mode, 0 failures, 0 cold-check failures, 0 count mismatches). These values go into `REPORT.md` → Held fixed and into every `meta.json` at the `measure-v1` tag.
 
 | Name | Owner | Value |
 |---|---|---|
-| `N_ITEMS` | A | 10000 |
-| `HOT_ID` | A/B | 42 |
-| `QUERY_COST_MS` | A | TBD (start 50) |
-| `L1_TTL_MS`, `L2_TTL_MS` | A | TBD (long, e.g. 60000. Bursts expire the key by eviction, not by waiting) |
-| `LOCK_TTL_MS` | A | TBD (> worst-case refill, start 2000) |
-| `POLL_MS` | A | TBD (start 10) |
-| `WAIT_MAX_MS` | A | TBD (start 2000) |
-| `PG_POOL_SIZE` (per instance) | A | TBD (start 10 → 40 total, 5 rounds per instance in baseline). Shapes the p95 result strongly: state it in Held fixed and Limits |
-| container `cpus` / `mem_limit` | A | TBD |
-| `CONCURRENCY` | B | 200 (50 per instance, round-robin) |
-| `WARMUP_BURSTS` | B | TBD (start 2) |
-| `BURSTS` (measured, per run) | B | TBD (start 10) |
-| `RUNS` (per mode) | B | 10, order ABAB… |
-| `PAUSE_MS` between bursts | B | TBD (start 500) |
+| `N_ITEMS` | A | `10000` |
+| `HOT_ID` | A/B | `42` |
+| `QUERY_COST_MS` | A | `50` |
+| `L1_TTL_MS`, `L2_TTL_MS` | A | `60000`, `60000` (bursts expire the key by eviction, not by waiting) |
+| `LOCK_TTL_MS` | A | `2000` (> worst-case refill) |
+| `POLL_MS` | A | `10` |
+| `WAIT_MAX_MS` | A | `2000` |
+| `PG_POOL_SIZE` (per instance) | A | `10` (`40` total across 4 instances; 5 rounds per instance in baseline). Shapes the p95 result strongly: state it in Held fixed and Limits |
+| container `cpus` / `mem_limit` | A | `postgres`: `1.0` / `512m`; `redis`: `0.5` / `256m`; `app1`–`app4`: `0.5` / `256m` each |
+| `CONCURRENCY` | B | `200` (`50` per instance, round-robin) |
+| `WARMUP_BURSTS` | B | `2` |
+| `BURSTS` (measured, per run) | B | `10` |
+| `RUNS` (per mode) | B | `10`, order `ABAB…` |
+| `PAUSE_MS` between bursts | B | `500` |
 
 `RUNS` and `BURSTS` can be overridden from the env for quick checks. **The defaults are the reported values.**
 
