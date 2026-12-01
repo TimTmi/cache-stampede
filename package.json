@@ -1,0 +1,19 @@
+{
+  "name": "cache-stampede",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Measured study of adding a Redis refill lock to a two-tier (L1+L2) cache across 4 app instances under cache stampede",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node app/src/server.js",
+    "measure": "node scripts/measure.js",
+    "summarize": "node scripts/summarize.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "redis": "6.4.0"
+  }
+}
