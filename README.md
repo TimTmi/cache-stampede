@@ -10,20 +10,52 @@ PostgreSQL queries does a Redis lock on cache refill save when a hot key expires
 200 concurrent requests, and how many milliseconds does it add to the p95 latency of
 those requests?
 
-- **Baseline:** two-tier cache, no lock on refill.
-- **Change:** the same two-tier cache with a Redis lock on refill.
+- **Baseline (`REFILL_LOCK=0`):** two-tier cache (L1 + L2), no lock on refill.
+- **Change (`REFILL_LOCK=1`):** the same two-tier cache with a Redis lock (`SET NX PX` + compare-and-delete Lua release + L2 polling) on refill.
 
 The findings are in [`REPORT.md`](REPORT.md).
 
-## Running the measurement
+## Prerequisites
 
-> Work in progress. These steps will be filled in and tested from a fresh clone before
-> turn-in.
+- **Docker Engine / Docker Desktop** with **Docker Compose v2+** (tested on Docker `29.2.1`, Compose `v5.0.2`).
+- **Node.js `>= 22.0.0`** (tested on `v22.20.0` LTS) and `npm`.
+- **Free host ports** before starting the stack:
+  - `3001`–`3004`: `app1`–`app4` (4 Node.js instances built from one image)
+  - `5432`: PostgreSQL (`postgres:17.12-alpine`, with `pg_stat_statements` enabled and 10,000 deterministic rows seeded on first boot)
+  - `6379`: Redis (`redis:7.4.12-alpine`, persistence disabled)
 
-1. Install Docker (with Docker Compose) and Node.js.
-2. Clone this repository and `cd` into it.
-3. `npm install`
-4. `docker compose up -d`
-5. `npm run measure`
+> **Port conflict note (PostgreSQL `5432` / Redis `6379`):** If a local PostgreSQL or Redis service is already listening on your host, either stop it before running the study, or override the published host ports with `PG_HOST_PORT` and/or `REDIS_HOST_PORT`. Both `docker-compose.yml` and the measurement harness read the same environment variables (`PG_HOST_PORT`, `REDIS_HOST_PORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`), e.g.:
+>
+> - PowerShell: `$env:PG_HOST_PORT="5433"; docker compose up -d --build --wait`
+> - Bash/zsh: `PG_HOST_PORT=5433 docker compose up -d --build --wait`
 
-`npm run measure` prints the results and writes the raw output of each run under `results/`.
+## Quick start (from a fresh clone)
+
+1. Clone this repository and enter the directory:
+   ```bash
+   git clone https://github.com/TimTmi/cache-stampede.git
+   cd cache-stampede
+   ```
+2. Install pinned Node.js dependencies (`pg`, `redis`):
+   ```bash
+   npm ci
+   ```
+3. Run the unit tests (no Docker required):
+   ```bash
+   node --test
+   ```
+4. Build and start the 6-container stack (`postgres`, `redis`, `app1`–`app4`) and wait until all healthchecks pass:
+   ```bash
+   docker compose up -d --build --wait
+   ```
+   *(To start directly in lock mode, pass `REFILL_LOCK=1` in the environment.)*
+5. Run the full measurement (`scripts/measure.js`, coming in the measurement harness PR):
+   ```bash
+   npm run measure
+   ```
+6. Recompute the summary tables from saved logs without Docker:
+   ```bash
+   npm run summarize -- results/<run-dir>
+   ```
+
+`npm run measure` prints the summary table and writes the raw output of every run under `results/`.
