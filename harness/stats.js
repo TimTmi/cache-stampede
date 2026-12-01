@@ -3,8 +3,9 @@
 
 function sortedCopy(values) {
   if (!Array.isArray(values) || values.length === 0) throw new Error('stats: need a non-empty array');
+  // Infinity is allowed: it is how a failed request enters p95 (see burstP95).
   for (const v of values) {
-    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`stats: not a finite number: ${v}`);
+    if (typeof v !== 'number' || Number.isNaN(v)) throw new Error(`stats: not a number: ${v}`);
   }
   return [...values].sort((a, b) => a - b);
 }
@@ -18,6 +19,14 @@ export function percentile(values, p) {
 }
 
 export const p95 = (values) => percentile(values, 95);
+
+// p95 of one burst (contract §8): over all of its requests, a failed one (source null)
+// counting as infinitely slow, whatever its recorded latency. A failure can never make
+// p95 look better; with more than 5% failed requests p95 is Infinity.
+export function burstP95(latenciesMs, sources) {
+  if (latenciesMs.length !== sources.length) throw new Error('stats: latencies and sources differ in length');
+  return p95(latenciesMs.map((ms, i) => (sources[i] === null ? Infinity : ms)));
+}
 
 // Ordinary median: the middle value, or the mean of the two middle values when n is even.
 export function median(values) {

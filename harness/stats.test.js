@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { percentile, p95, median, spread, tierShares } from './stats.js';
+import { percentile, p95, burstP95, median, spread, tierShares } from './stats.js';
 
 const oneTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -43,7 +43,28 @@ test('spread over 10 runs', () => {
 test('bad input throws instead of producing NaN', () => {
   assert.throws(() => median([]));
   assert.throws(() => p95([1, NaN]));
+  assert.throws(() => p95([1, null]));
   assert.throws(() => spread([1, '2']));
+});
+
+test('burstP95: a failed request counts as infinitely slow, even if it answered fast', () => {
+  const ms = oneTo(200);
+  const ok = Array(200).fill('db');
+  assert.equal(burstP95(ms, ok), 190);
+
+  // The 10 fastest requests fail (fast HTTP 500s): p95 moves up, never down.
+  const tenFastFails = ok.map((s, i) => (i < 10 ? null : s));
+  assert.equal(burstP95(ms, tenFastFails), 200);
+
+  // 11 failures (> 5% of 200): p95 is Infinity.
+  const elevenFails = ok.map((s, i) => (i < 11 ? null : s));
+  assert.equal(burstP95(ms, elevenFails), Infinity);
+
+  // A network error has no latency at all (ms null); it still counts.
+  const netErr = [...ms]; netErr[199] = null;
+  assert.equal(burstP95(netErr, ok.map((s, i) => (i === 199 ? null : s))), 190);
+
+  assert.throws(() => burstP95([1, 2], ['db']));
 });
 
 test('tierShares groups l2-wait with l2 and db-timeout with db', () => {
