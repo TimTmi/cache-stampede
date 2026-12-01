@@ -42,6 +42,14 @@ Changed: added a post-lock L2 double-check in `app/src/service.js` to avoid a du
 Rejected: nothing.
 By hand: reviewed the plan, approved the L2 double-check design, switched to branch `a/refill-lock`, and verified unit tests plus live Docker `REFILL_LOCK=1` & `harness/burst.js` runs.
 
+## 2026-12-01 — pilot run, `poolWaitPeak` bug fix, and freezing parameters (`docs/contract.md` §6)
+Tool: Antigravity.
+Asked for: a two-phase plan for pilot + parameter freeze + `measure-v1` + full runs, executing the pilot (`RUNS=3`, `BURSTS=10`), and freezing the `TBD` values in `docs/contract.md`.
+Kept: all starting config defaults (pilot completed in 2m 07s → ~6.4 min projected for 10 runs/mode; 0 failed, 0 cold-check failures, 0 count mismatches; baseline 200 → lock 1 queries, p95 317.5 ms → 147.8 ms).
+Changed: fixed `poolWaitPeak` in `app/src/db.js` after the pilot showed `poolWaitPeak = 1` in lock mode despite only 1 DB query running against `PG_POOL_SIZE = 10` (`pg-pool`'s `pool.waitingCount` briefly counts a single caller while checking out/opening a client). Replaced `Math.max(pool.waitingCount, activeRequests - pgPoolSize)` with `Math.max(0, activeRequests - config.pgPoolSize)`.
+Rejected: keeping `pool.waitingCount` in `poolWaitPeak`, which would have misreported pool saturation in lock mode.
+By hand: stopped local `postgresql-x64-15` service on port 5432, restarted Docker Desktop, reviewed pilot summary numbers, verified `poolWaitPeak = 0` in lock mode after the fix, and prepared the `a/pilot-freeze` PR.
+
 ## 2026-12-01 — harness core (stats, burst runner, stub)
 Tool: Claude Code.
 Asked for: B's day-1 work from plan §2a: the stats module with tests, the burst runner per contract §7, and a stub of the app so the harness can run before A's app exists.

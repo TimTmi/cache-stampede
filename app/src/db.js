@@ -26,13 +26,14 @@ let activeRequests = 0;
 
 export async function fetchItemFromDb(id) {
   activeRequests += 1;
-  const clientPromise = pool.connect();
-  const queued = Math.max(pool.waitingCount, Math.max(0, activeRequests - config.pgPoolSize));
+  // Count only requests queued because the PG_POOL_SIZE limit is actually saturated
+  // (pg-pool's waitingCount briefly reports 1 even for a single query while acquiring a client).
+  const queued = Math.max(0, activeRequests - config.pgPoolSize);
   recordPoolWait(queued);
 
   let client;
   try {
-    client = await clientPromise;
+    client = await pool.connect();
     const result = await client.query(ITEM_QUERY, [id, config.queryCostMs / 1000]);
     if (result.rows.length === 0) {
       return null;
