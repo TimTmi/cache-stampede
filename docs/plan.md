@@ -63,7 +63,7 @@ This contract is what lets A and B work in parallel from day 1. B builds against
 4. Release 200 requests at once (a promise barrier), round-robin over the 4 instances (50 each). Time each request client-side with `performance.now()`.
 5. When all 200 are done: collect `/metrics` from all 4, compute the `pg_stat_statements` delta, write one JSON line per burst (all 200 latencies + sources + counters).
 
-**Per burst:** `dbQueries` (from `pg_stat_statements`, cross-checked against the sum of the app counters; log both), `p95` over exactly those 200 latencies (nearest-rank), and the share of requests served from L1, L2 and DB (this is the hit rate per tier; burst window only, so L1 = 0 by construction, see contract §8).
+**Per burst:** `dbQueries` (from `pg_stat_statements`, cross-checked against the sum of the app counters; log both), `p95` over exactly those 200 latencies (nearest-rank; a failed request counts as infinitely slow, see contract §8), and the share of requests served from L1, L2 and DB (this is the hit rate per tier; burst window only, so L1 = 0 by construction, see contract §8).
 **Per run:** the median of each value over the measured bursts. Warm-up bursts are logged but flagged `warmup:true` and left out.
 **Report:** median across runs, with spread = min–max (also the IQR if you have ≥8 runs). Plan for **10 runs per mode** (≥5 is the minimum). Order the runs **ABAB…** so drift on the machine hits both modes equally.
 **Headline shape:** "baseline N → lock M Postgres queries per expiry; p95 +X ms (median of 10 runs, range a–b)". A negative p95 cost, or no gain at all, is a valid result. Don't tune it away.

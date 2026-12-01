@@ -21,6 +21,8 @@ Everything else is identical: same image, same code, same config values (§6). E
 | `redis` | exact tag, checked on Docker Hub | 6379 | no persistence (`--save "" --appendonly no`) |
 | `app1`–`app4` | built from `./app`, one image | 3001–3004 | `REFILL_LOCK` comes from the env |
 
+The harness runs on the host and connects through the published ports with the same env vars and defaults as `docker-compose.yml`: `PGUSER` / `PGPASSWORD` / `PGDATABASE` (default `stampede` each), `PG_HOST_PORT` (5432), `REDIS_HOST_PORT` (6379). It must use the app's database, because its `pg_stat_statements` count only sees queries in the database it is connected to.
+
 Every service has a healthcheck and fixed `cpus` / `mem_limit` (values in §6).
 
 ## 3. Data
@@ -57,7 +59,7 @@ else refill:
 Release script (from the Redis docs' single-instance lock pattern):
 `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`
 
-Missing id → 404, counts nothing. Redis or Postgres error → 500 with the message in the body. The harness counts any non-200 as a failed request and logs it, and the burst is still kept.
+Missing id → 404, counts nothing. Redis or Postgres error → 500 with the message in the body. The harness counts any non-200, and any network error, as a failed request and logs it, and the burst is still kept. How a failed request enters p95: §8.
 
 ## 5. HTTP API (each instance)
 
@@ -123,9 +125,15 @@ results/<UTC yyyymmdd-hhmmss>/
 ```
 
 One burst line:
-`{run, mode, burst, warmup, coldCheck, peakInFlight, dbQueriesPg, dbQueriesApp, countMismatch, failed, latenciesMs:[200], sources:[200], metrics:{app1..app4}}`
+`{run, mode, burst, warmup, coldCheck, peakInFlight, dbQueriesPg, dbQueriesApp, countMismatch, failed, latenciesMs:[200], sources:[200], metrics:{app1..app4}, errors?}`
 
-Stats: p95 = nearest-rank over exactly the 200 latencies of one burst. Per run = median over the measured bursts. Reported = median across runs, spread = min–max (plus IQR). Per-tier hit rate = share of the 200 sources that are `l1`, `l2` + `l2-wait`, and `db` + `db-timeout` (the split is also listed).
+- `sources[i]` is `null` for a failed request. `latenciesMs[i]` is its measured time, or `null` for a network error (no response).
+- `errors: [{i, error}]` is present only when `failed > 0`: which request failed and why (`HTTP 500 …`, `ECONNRESET …`).
+
+A failed cold check is its own line, and the burst is retried (after 3 failures the run aborts):
+`{run, mode, burst, warmup, attempt, coldCheck:false, inL1:[4 booleans, app1..app4], inL2}`. Summaries skip these lines.
+
+Stats: p95 = nearest-rank over exactly the 200 latencies of one burst, **a failed request counting as infinitely slow** whatever its recorded time (decided 2026-12-01 by both members, before any real numbers). A failure can never make p95 look better; with more than 10 failed requests (5% of 200) the burst's p95 is ∞. The failed count per mode is reported next to p95. Per run = median over the measured bursts. Reported = median across runs, spread = min–max (plus IQR). Per-tier hit rate = share of the 200 sources that are `l1`, `l2` + `l2-wait`, and `db` + `db-timeout` (the split is also listed).
 
 **Hit rate is measured over the burst window only** (decided 2026-12-01 by both members). The L1 share there is 0 in both modes by construction: every L1 is empty when the burst starts, and all 200 requests check L1 before the first refill (≥ `QUERY_COST_MS`) can fill it. So the burst-window split is L2 vs DB, which is the stampede itself. REPORT states why L1 = 0 next to the numbers and lists steady-state hit rate under Limits. No steady-state phase is added (it would be a second experiment).
 
