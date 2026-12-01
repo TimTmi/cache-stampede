@@ -149,6 +149,7 @@ Every one of these needs an **official URL and the date read** in REPORT → Sou
 - Redis `SET … NX PX` semantics and the compare-and-delete release pattern → redis.io command docs (and the distributed-lock page, incl. its single-instance caveats)
 - `pg_stat_statements` setup and the `calls` column → postgresql.org docs for the version used
 - `pg_sleep` → postgresql.org docs
+- node-postgres `Pool`: the `max` option, its default, and that requests queue when every client is busy → node-postgres.com docs. The whole overload model depends on this. Also Postgres `max_connections` default → postgresql.org docs
 - Docker Compose resource-limit keys actually being applied outside Swarm → docs.docker.com Compose spec (verify with `docker stats` during a run)
 - Node fetch / undici connection limits used by the load generator (so 200 requests really are concurrent) → nodejs.org / undici docs. Verify by logging peak concurrent in-flight requests.
 
