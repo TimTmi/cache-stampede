@@ -94,10 +94,10 @@ Every item query the app runs = `dbQueries + dbTimeoutQueries`. The harness chec
 | `PG_POOL_SIZE` (per instance) | A | TBD (start 10 → 40 total, 5 rounds per instance in baseline). Shapes the p95 result strongly: state it in Held fixed and Limits |
 | container `cpus` / `mem_limit` | A | TBD |
 | `CONCURRENCY` | B | 200 (50 per instance, round-robin) |
-| `WARMUP_BURSTS` | B | TBD (start 2) |
-| `BURSTS` (measured, per run) | B | TBD (start 10) |
+| `WARMUP_BURSTS` | B | 2 (the 1st burst on a fresh process is not a clean stampede, §8; the 2nd always was) |
+| `BURSTS` (measured, per run) | B | 10 |
 | `RUNS` (per mode) | B | 10, order ABAB… |
-| `PAUSE_MS` between bursts | B | TBD (start 500) |
+| `PAUSE_MS` between bursts | B | 500 |
 
 `RUNS` and `BURSTS` can be overridden from the env for quick checks. **The defaults are the reported values.**
 
