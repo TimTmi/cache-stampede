@@ -1,0 +1,109 @@
+x-app-common: &app-common
+  image: cache-stampede-app:local
+  pull_policy: never
+  cpus: "0.5"
+  mem_limit: 256m
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+      ]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+    start_period: 3s
+  environment: &app-env
+    PORT: "3000"
+    REFILL_LOCK: "${REFILL_LOCK:-0}"
+    PGHOST: postgres
+    PGPORT: "5432"
+    PGUSER: "${PGUSER:-stampede}"
+    PGPASSWORD: "${PGPASSWORD:-stampede}"
+    PGDATABASE: "${PGDATABASE:-stampede}"
+    REDIS_URL: "redis://redis:6379"
+    N_ITEMS: "${N_ITEMS:-10000}"
+    HOT_ID: "${HOT_ID:-42}"
+    QUERY_COST_MS: "${QUERY_COST_MS:-50}"
+    L1_TTL_MS: "${L1_TTL_MS:-60000}"
+    L2_TTL_MS: "${L2_TTL_MS:-60000}"
+    LOCK_TTL_MS: "${LOCK_TTL_MS:-2000}"
+    POLL_MS: "${POLL_MS:-10}"
+    WAIT_MAX_MS: "${WAIT_MAX_MS:-2000}"
+    PG_POOL_SIZE: "${PG_POOL_SIZE:-10}"
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    cpus: "1.0"
+    mem_limit: 512m
+    ports:
+      - "${PG_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: "${PGUSER:-stampede}"
+      POSTGRES_PASSWORD: "${PGPASSWORD:-stampede}"
+      POSTGRES_DB: "${PGDATABASE:-stampede}"
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-stampede} -d ${PGDATABASE:-stampede}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  redis:
+    image: redis:7.4.12-alpine
+    cpus: "0.5"
+    mem_limit: 256m
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app1:
+    <<: *app-common
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    ports:
+      - "3001:3000"
+    environment:
+      <<: *app-env
+      INSTANCE_NAME: app1
+
+  app2:
+    <<: *app-common
+    ports:
+      - "3002:3000"
+    environment:
+      <<: *app-env
+      INSTANCE_NAME: app2
+
+  app3:
+    <<: *app-common
+    ports:
+      - "3003:3000"
+    environment:
+      <<: *app-env
+      INSTANCE_NAME: app3
+
+  app4:
+    <<: *app-common
+    ports:
+      - "3004:3000"
+    environment:
+      <<: *app-env
+      INSTANCE_NAME: app4
