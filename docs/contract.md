@@ -1,0 +1,129 @@
+# Interface contract — system under test ↔ measurement harness
+
+Agreed 2026-12-01 by both members. A (23127228) owns the app and Compose; B (23127395) owns the harness, stats and `results/`.
+Changing anything here takes a PR approved by both. Once `measure-v1` is tagged, the whole file is frozen.
+
+## 1. The one difference
+
+| | Baseline | Change |
+|---|---|---|
+| `REFILL_LOCK` | `0` | `1` |
+
+Everything else is identical: same image, same code, same config values (§6). Every run starts by recreating the app containers with `REFILL_LOCK` set, so both modes start from fresh processes and get the same warm-up.
+
+**Not in either mode:** in-process request coalescing ("singleflight"), stale-while-revalidate, early refresh. Each of them would be a second change.
+
+## 2. Services (`docker-compose.yml`)
+
+| Service | Image | Host port | Notes |
+|---|---|---|---|
+| `postgres` | exact tag, checked on Docker Hub | 5432 | `shared_preload_libraries=pg_stat_statements`; an init script creates the extension, the table and the seed data |
+| `redis` | exact tag, checked on Docker Hub | 6379 | no persistence (`--save "" --appendonly no`) |
+| `app1`–`app4` | built from `./app`, one image | 3001–3004 | `REFILL_LOCK` comes from the env |
+
+Every service has a healthcheck and fixed `cpus` / `mem_limit` (values in §6).
+
+## 3. Data
+
+- Table: `items(id int primary key, payload text not null)`.
+- Seed: ids `1..N_ITEMS`, payload = a deterministic ~1 KB string built from the id (no randomness), so every clone gets the same data.
+- Hot key: `HOT_ID` (one fixed id).
+- **Item query, the only statement that counts as a DB load:**
+  `SELECT id, payload, pg_sleep($2) FROM items WHERE id = $1`, with `$2 = QUERY_COST_MS / 1000`.
+  It is the only statement in `pg_stat_statements` that contains `FROM items WHERE id`, which is how the harness finds it.
+
+## 4. Cache keys and read path
+
+- L2 key: `item:<id>`, value = JSON `{id, payload}`, `PX = L2_TTL_MS`.
+- L1: a `Map` in each process, `id → {value, expiresAt}`, expiry `L1_TTL_MS`, checked on read. No extra package.
+- Lock key: `lock:item:<id>`, value = a random token for each attempt.
+
+Read path for `GET /item/:id`:
+
+```
+L1 hit (not expired)          → source "l1"
+else L2 GET hit               → fill L1 → source "l2"
+else refill:
+  REFILL_LOCK=0: query DB → SET L2 → fill L1 → source "db"
+  REFILL_LOCK=1:
+    SET lock:item:<id> <token> NX PX LOCK_TTL_MS
+    got it  → query DB → SET L2 → release (Lua: DEL only if value == token) → fill L1 → source "db"
+    no lock → poll L2 GET every POLL_MS, until WAIT_MAX_MS
+              filled    → fill L1 → source "l2-wait"
+              timed out → query DB → SET L2 → fill L1 → source "db-timeout"
+```
+
+Release script (from the Redis docs' single-instance lock pattern):
+`if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`
+
+Missing id → 404, counts nothing. Redis or Postgres error → 500 with the message in the body. The harness counts any non-200 as a failed request and logs it, and the burst is still kept.
+
+## 5. HTTP API (each instance)
+
+| Method & path | Response |
+|---|---|
+| `GET /item/:id` | `200 {id, payload, source}`. Same `source` in header `x-cache-source`. |
+| `GET /metrics` | `{l1Hits, l2Hits, l2WaitHits, dbQueries, dbTimeoutQueries, lockAcquired, lockWaits, lockTimeouts}` counted since the last reset |
+| `POST /admin/reset-metrics` | `204`, zeroes every counter |
+| `POST /admin/evict/:id` | `204`, removes the id from **this instance's L1** only |
+| `GET /admin/state/:id` | `{inL1: boolean}` (true only if present and not expired) |
+| `GET /admin/config` | effective config: `{instance, refillLock, l1TtlMs, l2TtlMs, lockTtlMs, pollMs, waitMaxMs, queryCostMs, pgPoolSize}` |
+| `GET /health` | `200` once Redis `PING` and Postgres `SELECT 1` both succeed, otherwise `503` |
+
+Counter meanings (one request moves exactly one of the first five):
+`l1Hits` source l1 · `l2Hits` source l2 · `l2WaitHits` source l2-wait · `dbQueries` source db · `dbTimeoutQueries` source db-timeout.
+`lockAcquired` / `lockWaits` / `lockTimeouts` stay 0 in baseline.
+Every item query the app runs = `dbQueries + dbTimeoutQueries`. The harness checks this sum against `pg_stat_statements` (§7).
+
+## 6. Fixed values (one config module in the app; harness constants in one module)
+
+`TBD` = chosen in the pilot, then frozen at the `measure-v1` tag. The final values go into `REPORT.md` → Held fixed and into every `meta.json`.
+
+| Name | Owner | Value |
+|---|---|---|
+| `N_ITEMS` | A | 10000 |
+| `HOT_ID` | A/B | 42 |
+| `QUERY_COST_MS` | A | TBD (start 50) |
+| `L1_TTL_MS`, `L2_TTL_MS` | A | TBD (long, e.g. 60000. Bursts expire the key by eviction, not by waiting) |
+| `LOCK_TTL_MS` | A | TBD (> worst-case refill, start 2000) |
+| `POLL_MS` | A | TBD (start 10) |
+| `WAIT_MAX_MS` | A | TBD (start 2000) |
+| `PG_POOL_SIZE` (per instance) | A | TBD (start 10) |
+| container `cpus` / `mem_limit` | A | TBD |
+| `CONCURRENCY` | B | 200 (50 per instance, round-robin) |
+| `WARMUP_BURSTS` | B | TBD (start 2) |
+| `BURSTS` (measured, per run) | B | TBD (start 10) |
+| `RUNS` (per mode) | B | 10, order ABAB… |
+| `PAUSE_MS` between bursts | B | TBD (start 500) |
+
+`RUNS` and `BURSTS` can be overridden from the env for quick checks. **The defaults are the reported values.**
+
+## 7. One burst (harness)
+
+1. `POST /admin/evict/HOT_ID` on all 4 instances, then Redis `DEL item:HOT_ID lock:item:HOT_ID`.
+2. Cold check: `GET /admin/state/HOT_ID` is `inL1:false` on all 4, and `EXISTS item:HOT_ID` = 0. If it fails, log `coldCheck:false`, skip the burst and retry it. A burst is never measured warm.
+3. `POST /admin/reset-metrics` on all 4. Snapshot `calls` of the item query from `pg_stat_statements`.
+4. Fire 200 `GET /item/HOT_ID` behind a promise barrier, round-robin over ports 3001–3004. The client's connection limit must be ≥ 200 (set it explicitly). Time each request with `performance.now()`. Record peak in-flight.
+5. When all have settled: read `/metrics` from all 4 and take the `pg_stat_statements` delta.
+
+`dbQueries` reported = the `pg_stat_statements` delta. Cross-check = Σ(`dbQueries + dbTimeoutQueries`) across instances. Log both. If they disagree, flag the burst as `countMismatch:true`.
+
+## 8. Results layout (B writes it; REPORT and slides only quote it)
+
+```
+results/<UTC yyyymmdd-hhmmss>/
+  meta.json               git commit + tag, dirty flag, machine (CPU, RAM, OS, Docker, Node),
+                          image tags, /admin/config of every instance per run, harness constants
+  run-01-baseline.jsonl   one line per burst (warm-up included, flagged)
+  run-02-lock.jsonl
+  ...
+  summary.json            every number REPORT/slides may quote
+  summary.md              the same, as a table
+```
+
+One burst line:
+`{run, mode, burst, warmup, coldCheck, peakInFlight, dbQueriesPg, dbQueriesApp, countMismatch, failed, latenciesMs:[200], sources:[200], metrics:{app1..app4}}`
+
+Stats: p95 = nearest-rank over exactly the 200 latencies of one burst. Per run = median over the measured bursts. Reported = median across runs, spread = min–max (plus IQR). Per-tier hit rate = share of the 200 sources that are `l1`, `l2` + `l2-wait`, and `db` + `db-timeout` (the split is also listed).
+
+`npm run measure` runs everything and prints `summary.md`. `npm run summarize -- results/<dir>` rebuilds `summary.*` from the JSONL without Docker.
