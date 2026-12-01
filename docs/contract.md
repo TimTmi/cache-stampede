@@ -31,6 +31,7 @@ Every service has a healthcheck and fixed `cpus` / `mem_limit` (values in §6).
 - **Item query, the only statement that counts as a DB load:**
   `SELECT id, payload, pg_sleep($2) FROM items WHERE id = $1`, with `$2 = QUERY_COST_MS / 1000`.
   It is the only statement in `pg_stat_statements` that contains `FROM items WHERE id`, which is how the harness finds it.
+- **Where the overload comes from:** `pg_sleep` only adds waiting time and uses no CPU, so concurrent queries don't compete inside Postgres. What limits the DB is each instance's `pg` pool (`PG_POOL_SIZE`). Queries beyond it queue in the app. That queueing is the overload being simulated. Rule: `4 × PG_POOL_SIZE` stays well below `CONCURRENCY` and below Postgres `max_connections`. A CPU-bound query is deliberately not used, because its results depend too much on the machine. List it under Limits.
 
 ## 4. Cache keys and read path
 
@@ -63,7 +64,7 @@ Missing id → 404, counts nothing. Redis or Postgres error → 500 with the mes
 | Method & path | Response |
 |---|---|
 | `GET /item/:id` | `200 {id, payload, source}`. Same `source` in header `x-cache-source`. |
-| `GET /metrics` | `{l1Hits, l2Hits, l2WaitHits, dbQueries, dbTimeoutQueries, lockAcquired, lockWaits, lockTimeouts}` counted since the last reset |
+| `GET /metrics` | `{l1Hits, l2Hits, l2WaitHits, dbQueries, dbTimeoutQueries, lockAcquired, lockWaits, lockTimeouts, poolWaitPeak}` counted since the last reset. `poolWaitPeak` = the most requests queued at once waiting for a pool connection (evidence that the pool limit was hit) |
 | `POST /admin/reset-metrics` | `204`, zeroes every counter |
 | `POST /admin/evict/:id` | `204`, removes the id from **this instance's L1** only |
 | `GET /admin/state/:id` | `{inL1: boolean}` (true only if present and not expired) |
@@ -88,7 +89,7 @@ Every item query the app runs = `dbQueries + dbTimeoutQueries`. The harness chec
 | `LOCK_TTL_MS` | A | TBD (> worst-case refill, start 2000) |
 | `POLL_MS` | A | TBD (start 10) |
 | `WAIT_MAX_MS` | A | TBD (start 2000) |
-| `PG_POOL_SIZE` (per instance) | A | TBD (start 10) |
+| `PG_POOL_SIZE` (per instance) | A | TBD (start 10 → 40 total, 5 rounds per instance in baseline). Shapes the p95 result strongly: state it in Held fixed and Limits |
 | container `cpus` / `mem_limit` | A | TBD |
 | `CONCURRENCY` | B | 200 (50 per instance, round-robin) |
 | `WARMUP_BURSTS` | B | TBD (start 2) |
