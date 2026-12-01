@@ -100,11 +100,12 @@ async function main() {
   console.log(`results → ${path.relative(ROOT, dir)}  (commit ${meta.git.commit?.slice(0, 7)}${meta.git.dirty ? ', DIRTY' : ''})`);
   console.log(`${RUNS} runs per mode, ABAB…; ${WARMUP_BURSTS} warm-up + ${BURSTS} measured bursts per run\n`);
 
-  compose(['build', APPS[0]]); // one image for all 4 instances
-  compose(['up', '-d', '--wait', 'postgres', 'redis']);
-  const backend = await connectBackend();
-
+  let backend = null;
   try {
+    compose(['build', APPS[0]]); // one image for all 4 instances
+    compose(['up', '-d', '--wait', 'postgres', 'redis']);
+    backend = await connectBackend();
+
     for (let run = 1; run <= 2 * RUNS; run++) {
       const mode = run % 2 === 1 ? 'baseline' : 'lock';
       const file = `run-${String(run).padStart(2, '0')}-${mode}.jsonl`;
@@ -140,7 +141,7 @@ async function main() {
   } finally {
     meta.finishedAt = new Date().toISOString();
     saveMeta();
-    await backend.close();
+    await backend?.close();
   }
 
   console.log(`\nall runs done → ${path.relative(ROOT, dir)}\n`);
