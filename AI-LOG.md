@@ -34,6 +34,14 @@ Changed: switched from a separate `app/package.json` to a single shared root `pa
 Rejected: initial unverified Docker image patch-tag guesses (`postgres:17.7-alpine`, `redis:7.4.7-alpine`); queried the Docker Hub tags API directly to verify and pin `postgres:17.12-alpine`, `redis:7.4.12-alpine`, and `node:22.20.0-alpine`.
 By hand: reviewed the plan, confirmed the shared `package.json` design with B, created branches (`a/package-json`, `a/compose-and-app-baseline`), merged the `package.json` PR, restarted Docker Desktop to clear stale VM DNS, and verified all 6 containers healthy, resource limits applied (`docker inspect`/`docker stats`), seed count, read path, `pg_stat_statements` parity, and `poolWaitPeak` under concurrency.
 
+## 2026-12-01 — Redis refill lock (`REFILL_LOCK=1`), lock unit tests, and `README.md` prerequisites
+Tool: Antigravity.
+Asked for: an implementation plan and code for Wed Dec 2 (Minh's half): `SET NX PX` + compare-and-delete Lua release in `app/src/redis.js`, `REFILL_LOCK=1` refill/polling/timeout path in `app/src/service.js`, automated lock tests in `app/test/lock.test.js`, and prerequisites in `README.md`.
+Kept: `acquireLock`/`releaseLock` (Lua compare-and-delete) in `app/src/redis.js`, `createItemService` with `REFILL_LOCK=1` polling (`l2-wait`) and timeout fallback (`db-timeout`), `node:test` suite in `app/test/lock.test.js`, and English prerequisites + port-conflict guidance in `README.md`.
+Changed: added a post-lock L2 double-check in `app/src/service.js` to avoid a duplicate DB refill on lock handoff, and added `PG_HOST_PORT` / `REDIS_HOST_PORT` override instructions in `README.md` after catching a real Windows local `postgres.exe` conflict on port `5432`.
+Rejected: nothing.
+By hand: reviewed the plan, approved the L2 double-check design, switched to branch `a/refill-lock`, and verified unit tests plus live Docker `REFILL_LOCK=1` & `harness/burst.js` runs.
+
 ## 2026-12-01 — harness core (stats, burst runner, stub)
 Tool: Claude Code.
 Asked for: B's day-1 work from plan §2a: the stats module with tests, the burst runner per contract §7, and a stub of the app so the harness can run before A's app exists.

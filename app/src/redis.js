@@ -1,6 +1,10 @@
 import { createClient } from 'redis';
 import { config } from './config.js';
 
+// Contract §4: single-instance compare-and-delete lock release script from Redis docs.
+export const RELEASE_LOCK_LUA =
+  'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end';
+
 export const redisClient = createClient({
   url: config.redisUrl,
 });
@@ -21,6 +25,21 @@ export async function getL2Item(id) {
 
 export async function setL2Item(id, serializedValue, ttlMs) {
   await redisClient.set(`item:${id}`, serializedValue, { PX: ttlMs });
+}
+
+export async function acquireLock(id, token, ttlMs) {
+  const result = await redisClient.set(`lock:item:${id}`, token, {
+    NX: true,
+    PX: ttlMs,
+  });
+  return result === 'OK';
+}
+
+export async function releaseLock(id, token) {
+  return redisClient.eval(RELEASE_LOCK_LUA, {
+    keys: [`lock:item:${id}`],
+    arguments: [token],
+  });
 }
 
 export async function checkRedisHealth() {
