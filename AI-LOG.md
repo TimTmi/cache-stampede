@@ -17,3 +17,11 @@ Kept: the turn-in date (Sun Dec 6, with Dec 13 as the fallback), the A = system 
 Changed: plan schedule to take up Dec 1 and Dec 2
 Rejected: plan schedule
 By hand: reviewed the plan
+
+## 2026-12-01 — interface contract (`docs/contract.md`)
+Tool: Claude Code.
+Asked for: the contract between the app and the harness, from plan §0.2–0.3.
+Kept: the whole contract
+Changed: add connection pool size to simulate DB being overloaded
+Rejected: nothing
+By hand: reviewed contract, added connection pool size
