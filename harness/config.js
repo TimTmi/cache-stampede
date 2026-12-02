@@ -22,7 +22,7 @@ export const COLD_RETRIES = 3; // a burst whose cold check fails this many times
 
 // Same env vars and defaults as docker-compose.yml, so one override (e.g. PG_HOST_PORT when
 // 5432 is taken) changes both. `||` matches Compose's `${VAR:-default}`: empty counts as unset.
-// The database name matters: the pg_stat_statements count only sees queries in this database.
+// The database name matters: pg_stat_statements tracks every database, and backend.js filters on dbid = this one.
 const env = (name, fallback) => process.env[name] || fallback;
 const enc = encodeURIComponent;
 

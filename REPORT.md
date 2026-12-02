@@ -16,6 +16,10 @@ those requests?
 TODO: versions (Node, Redis, Postgres, every npm package; cited under Sources),
 machine (CPU, RAM, OS), dataset, load generator.
 
+The app image pins `node:22.20.0-alpine` on purpose, for reproducibility. It is an older 22.x patch:
+Node 22 has been in Maintenance LTS since 2025-10-21 (EOL 2027-04-30), and Docker Hub no longer lists
+the `22.20.0-alpine` tag (newest 22.x: `22.23.5-alpine`). The tag still pulls but gets no updates.
+
 ## Baseline and change
 
 - **Baseline:** two-tier cache (L1 in-process + L2 Redis), no lock on refill.
@@ -45,6 +49,8 @@ TODO: what changed and by how much, what it costs, and when **not** to use it.
 
 TODO: what would change the result. Include: hit rate is measured over the expiry burst only;
 steady-state hit rate (mixed keys, real TTLs) was not measured.
+Assumption: `pg_sleep` uses negligible CPU while it waits (the PostgreSQL docs only say the
+process sleeps), so the bottleneck is the app's `pg` pool, not Postgres CPU.
 
 ## Sources
 

@@ -21,7 +21,7 @@ Everything else is identical: same image, same code, same config values (§6). E
 | `redis` | `redis:7.4.12-alpine` | 6379 | no persistence (`--save "" --appendonly no`) |
 | `app1`–`app4` | built from `./app` (`node:22.20.0-alpine`), one image | 3001–3004 | `REFILL_LOCK` comes from the env |
 
-The harness runs on the host and connects through the published ports with the same env vars and defaults as `docker-compose.yml`: `PGUSER` / `PGPASSWORD` / `PGDATABASE` (default `stampede` each), `PG_HOST_PORT` (5432), `REDIS_HOST_PORT` (6379). It must use the app's database, because its `pg_stat_statements` count only sees queries in the database it is connected to.
+The harness runs on the host and connects through the published ports with the same env vars and defaults as `docker-compose.yml`: `PGUSER` / `PGPASSWORD` / `PGDATABASE` (default `stampede` each), `PG_HOST_PORT` (5432), `REDIS_HOST_PORT` (6379). It must use the app's database: `pg_stat_statements` tracks statements from every database on the server, so the harness filters on `dbid` = the app's database.
 
 Every service has a healthcheck and fixed `cpus` / `mem_limit` (values in §6).
 
@@ -33,7 +33,7 @@ Every service has a healthcheck and fixed `cpus` / `mem_limit` (values in §6).
 - **Item query, the only statement that counts as a DB load:**
   `SELECT id, payload, pg_sleep($2) FROM items WHERE id = $1`, with `$2 = QUERY_COST_MS / 1000`.
   It is the only statement in `pg_stat_statements` that contains `FROM items WHERE id`, which is how the harness finds it.
-- **Where the overload comes from:** `pg_sleep` only adds waiting time and uses no CPU, so concurrent queries don't compete inside Postgres. What limits the DB is each instance's `pg` pool (`PG_POOL_SIZE`). Queries beyond it queue in the app. That queueing is the overload being simulated. Rule: `4 × PG_POOL_SIZE` stays well below `CONCURRENCY` and below Postgres `max_connections`. A CPU-bound query is deliberately not used, because its results depend too much on the machine. List it under Limits.
+- **Where the overload comes from:** `pg_sleep` makes the backend process sleep for the given time (the docs say no more than that). Our assumption, listed under Limits, is that sleeping uses negligible CPU, so concurrent queries don't compete inside Postgres. What limits the DB is each instance's `pg` pool (`PG_POOL_SIZE`). Queries beyond it queue in the app. That queueing is the overload being simulated. Rule: `4 × PG_POOL_SIZE` stays well below `CONCURRENCY` and below Postgres `max_connections`. A CPU-bound query is deliberately not used, because its results depend too much on the machine. List it under Limits.
 
 ## 4. Cache keys and read path
 
