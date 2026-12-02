@@ -93,3 +93,11 @@ Changed: four statements the assistant had written earlier (contract, code, READ
 - M4: `node:22.20.0-alpine` is no longer in Docker Hub's supported-tag list, and Node 22 has been in Maintenance LTS since 2025-10-21.
 Rejected: the fetch tool's own page summaries in two places where they contradicted the page text. It claimed there was "no 6.4.0 release" on the node-redis releases page, but the page text lists it as Latest. It claimed "no release date" on the PostgreSQL 17.12 page, but the page says 2026-11-12. We kept the verbatim text. The tool could not resolve redis.io, so those pages were read with curl instead.
 By hand: TODO (who read which page / ran which command)
+
+## 2026-12-02 — fact-check fixes M1–M3, Node pin note M4 (PR #13)
+Tool: Claude Code.
+Asked for: the fixes `docs/sources.md` lists for M1–M3 on a separate branch: switch `app/src/redis.js` to `{ condition: 'NX', expiration: { type: 'PX', value } }` and `close()`, reword contract §2 and §3, and leave the Node pin (M4) as it is but note it in REPORT → Setup.
+Kept: the `acquireLock` and `closeRedis` changes; also `setL2Item`'s `{ PX }` switched to `expiration`, since bare `PX` is `@deprecated` in the same `SET.d.ts`. Contract §2 now says `pg_stat_statements` tracks every database and the harness filters on `dbid`. Contract §3 now says only that `pg_sleep` makes the process sleep, and calls "negligible CPU" our assumption. The same wrong M1 claim in a comment at `harness/config.js:25` was fixed too (comment only). REPORT → Setup has the M4 note, and REPORT → Limits has the `pg_sleep` CPU assumption, as M2's fix says.
+Changed: nothing.
+Rejected: nothing.
+By hand: the assistant pointed out that `measure-v1` was already tagged (`c58fda6`), while `sources.md` wanted M3 fixed before the tag and the contract is frozen after it. We decided to merge the fixes anyway, add a v2 tag later and update the docs to match. Checks: `npm test` 21/21; the changed lock and L2 functions run against a live Redis (one lock holder, wrong token can't release, expiries 5000/3000 ms, `close()` disconnects). The `RUNS=2 BURSTS=3` check from M3's fix was not run before merging. Merged PR #13.
