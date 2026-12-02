@@ -101,3 +101,11 @@ Kept: the `acquireLock` and `closeRedis` changes; also `setL2Item`'s `{ PX }` sw
 Changed: nothing.
 Rejected: nothing.
 By hand: the assistant pointed out that `measure-v1` was already tagged (`c58fda6`), while `sources.md` wanted M3 fixed before the tag and the contract is frozen after it. We decided to merge the fixes anyway, add a v2 tag later and update the docs to match. Checks: `npm test` 21/21; the changed lock and L2 functions run against a live Redis (one lock holder, wrong token can't release, expiries 5000/3000 ms, `close()` disconnects). The `RUNS=2 BURSTS=3` check from M3's fix was not run before merging. Merged PR #13.
+
+## 2026-12-02 — `measure-v2` tag and doc updates
+Tool: Claude Code.
+Asked for: what comes next after the fact-check list; then, once PR #13 was merged, the doc updates for the `measure-v2` tag we had already decided on (see the entry above).
+Kept: a tag note in contract §6 (`measure-v1` = `c58fda6`, older than the fixes, used by no reported run; reported runs must show `git.tag = "measure-v2"` and `dirty: false` in `meta.json`), a Status column for M1–M4 in `docs/sources.md`, `measure-v2` in plan §1 and §7, and the comments on the harness constants.
+Changed: nothing.
+Rejected: the assistant's suggestion to force-move `measure-v1` (`git tag -f` + `git push -f`). That tag was already on origin, and we had already chosen a new tag.
+By hand: Checked `git diff measure-v1 main`: only `app/src/redis.js` (M3) and comments changed. None of the contract §6 values changed. `npm test` 21/21. Ran the `RUNS=2 BURSTS=3` check that the PR #13 entry says was skipped (on commit `eeac494` plus these uncommitted doc edits, so `dirty: true`; a throwaway check, its results folder was deleted, not committed): 0 cold-check failures, 0 of 12 bursts with pg ≠ app counter, 200 in flight, 0 failed requests, baseline 200 → lock 1 queries, p95 276.1 → 76.2 ms.

@@ -14,10 +14,10 @@ export const APP_HOST = '127.0.0.1';
 export const APP_PORTS = [3001, 3002, 3003, 3004];
 export const CONCURRENCY = 200; // 50 per instance, round-robin
 
-export const WARMUP_BURSTS = 2; // frozen at measure-v1
-export const BURSTS = envInt('BURSTS', 10); // frozen at measure-v1
+export const WARMUP_BURSTS = 2; // frozen since measure-v1 (unchanged at measure-v2)
+export const BURSTS = envInt('BURSTS', 10); // frozen since measure-v1 (unchanged at measure-v2)
 export const RUNS = envInt('RUNS', 10); // per mode, order ABAB…
-export const PAUSE_MS = 500; // frozen at measure-v1
+export const PAUSE_MS = 500; // frozen since measure-v1 (unchanged at measure-v2)
 export const COLD_RETRIES = 3; // a burst whose cold check fails this many times aborts the run
 
 // Same env vars and defaults as docker-compose.yml, so one override (e.g. PG_HOST_PORT when

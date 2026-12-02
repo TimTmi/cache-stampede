@@ -87,7 +87,7 @@ AI-LOG: both, continuously ─────────────────�
 **Critical path:** contract → A's app + lock → integration → pilot/freeze → full runs → REPORT numbers → slides → recording → submit.
 **Off the critical path (fill gaps with these):** fact-checking, README, REPORT setup/held-fixed text, slide skeleton, AI-LOG.
 
-**Freeze rule:** once full runs start, **no code change** to the app or the harness. Any change after that means re-running everything, because every number in REPORT must come from the frozen code. Tag the commit `measure-v1`, and record the tag and commit hash in each results folder.
+**Freeze rule:** once full runs start, **no code change** to the app or the harness. Any change after that means re-running everything, because every number in REPORT must come from the frozen code. Tag the commit `measure-v1`, and record the tag and commit hash in each results folder. *(Dec 2: the frozen tag is now `measure-v2`; `measure-v1` predates the fact-check fixes. See contract §6.)*
 
 ---
 
@@ -188,7 +188,7 @@ Slides: ~8 slides for 8 min. Question → setup diagram → method/cold check �
 | Query count comes only from our own code | `pg_stat_statements` delta is the primary number; the app counter is the cross-check |
 | Baseline differs in more than one thing | One env var; same image; containers recreated for both modes; ABAB order |
 | A number on a slide isn't in any log | Every number comes from `summary.md`; trace pass on Fri Dec 4 |
-| Code changes after measuring | Freeze rule + `measure-v1` tag + git hash in `meta.json` |
+| Code changes after measuring | Freeze rule + `measure-v2` tag + git hash in `meta.json` |
 | One person can't answer a question on the other's half | Cross-review every PR; Q&A drill before the live talk |
 | A schedule slip | Decide on Wed Dec 2 evening; fall back to Dec 13 |
 | Forgetting the red-team issue (−10) | Calendar reminder for Thu Dec 10; hard deadline Mon Dec 14, 22:00 |
