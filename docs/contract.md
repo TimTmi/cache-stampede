@@ -1,7 +1,7 @@
 # Interface contract — system under test ↔ measurement harness
 
 Agreed 2026-12-01 by both members. A (23127228) owns the app and Compose; B (23127395) owns the harness, stats and `results/`.
-Changing anything here takes a PR approved by both. Once `measure-v1` is tagged, the whole file is frozen.
+Changing anything here takes a PR approved by both. Once `measure-v2` is tagged, the whole file is frozen.
 
 ## 1. The one difference
 
@@ -80,7 +80,9 @@ Every item query the app runs = `dbQueries + dbTimeoutQueries`. The harness chec
 
 ## 6. Fixed values (one config module in the app; harness constants in one module)
 
-Frozen after the 2026-12-01 pilot (`3 runs/mode × 10 bursts` completed in 2m 07s → ~6.4 min projected for 10 runs/mode, 0 failures, 0 cold-check failures, 0 count mismatches). These values go into `REPORT.md` → Held fixed and into every `meta.json` at the `measure-v1` tag.
+Frozen after the 2026-12-01 pilot (`3 runs/mode × 10 bursts` completed in 2m 07s → ~6.4 min projected for 10 runs/mode, 0 failures, 0 cold-check failures, 0 count mismatches). These values go into `REPORT.md` → Held fixed and into every `meta.json` at the `measure-v2` tag.
+
+**Tags:** `measure-v1` (`c58fda6`) was set before the fact-check fixes M1–M3 (`docs/sources.md`) were in. No reported run uses it. `measure-v2` is the first `main` commit that has the fixes (PR #13), their AI-LOG entry (PR #14) and this note. None of the values in this table changed between the two. Reported runs must have `git.tag = "measure-v2"` and `git.dirty = false` in `meta.json`.
 
 | Name | Owner | Value |
 |---|---|---|
