@@ -31,11 +31,13 @@ The findings are in [`REPORT.md`](REPORT.md).
 
 ## Quick start (from a fresh clone)
 
-1. Clone this repository and enter the directory:
+1. Clone this repository, enter the directory and check out the frozen measurement code:
    ```bash
    git clone https://github.com/TimTmi/cache-stampede.git
    cd cache-stampede
+   git checkout measure-v2
    ```
+   Every reported number comes from the `measure-v2` tag. Commits after it only add results and docs. Git warns about a "detached HEAD"; that is expected. `meta.json` records the tag only when you run from it.
 2. Install pinned Node.js dependencies (`pg`, `redis`):
    ```bash
    npm ci
@@ -49,13 +51,18 @@ The findings are in [`REPORT.md`](REPORT.md).
    docker compose up -d --build --wait
    ```
    *(To start directly in lock mode, pass `REFILL_LOCK=1` in the environment.)*
-5. Run the full measurement (`scripts/measure.js`, coming in the measurement harness PR):
+5. Run the full measurement (10 runs per mode, about 5 minutes):
    ```bash
    npm run measure
    ```
 6. Recompute the summary tables from saved logs without Docker:
    ```bash
    npm run summarize -- results/<run-dir>
+   ```
+   The reported run, `results/20261202-100146`, was committed after the tag, so it is on `main`:
+   ```bash
+   git checkout main
+   npm run summarize -- results/20261202-100146
    ```
 
 `npm run measure` prints the summary table and writes the raw output of every run under `results/`.
