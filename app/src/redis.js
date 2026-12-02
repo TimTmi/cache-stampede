@@ -24,13 +24,15 @@ export async function getL2Item(id) {
 }
 
 export async function setL2Item(id, serializedValue, ttlMs) {
-  await redisClient.set(`item:${id}`, serializedValue, { PX: ttlMs });
+  await redisClient.set(`item:${id}`, serializedValue, {
+    expiration: { type: 'PX', value: ttlMs },
+  });
 }
 
 export async function acquireLock(id, token, ttlMs) {
   const result = await redisClient.set(`lock:item:${id}`, token, {
-    NX: true,
-    PX: ttlMs,
+    condition: 'NX',
+    expiration: { type: 'PX', value: ttlMs },
   });
   return result === 'OK';
 }
@@ -51,6 +53,6 @@ export async function checkRedisHealth() {
 
 export async function closeRedis() {
   if (redisClient.isOpen) {
-    await redisClient.quit();
+    await redisClient.close();
   }
 }
