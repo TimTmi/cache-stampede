@@ -1,0 +1,721 @@
+{
+  "meta": {
+    "startedAt": "2026-12-02T11:18:12.705Z",
+    "status": "complete",
+    "git": {
+      "commit": "aec80c1428843c98d3782410b6ef30e59fe06a74",
+      "tag": null,
+      "dirty": false
+    },
+    "machine": {
+      "cpuModel": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+      "cpuCount": 8,
+      "totalMemGiB": 19.8,
+      "os": "Windows_NT 10.0.19045 (win32/x64)",
+      "docker": "29.2.1",
+      "compose": "5.0.2",
+      "nodeHarness": "v22.20.0"
+    },
+    "images": {
+      "services": [
+        "postgres:17.12-alpine",
+        "redis:7.4.12-alpine",
+        "cache-stampede-app:local",
+        "cache-stampede-app:local",
+        "cache-stampede-app:local",
+        "cache-stampede-app:local"
+      ],
+      "appBase": "node:22.20.0-alpine"
+    },
+    "harness": {
+      "HOT_ID": 42,
+      "CONCURRENCY": 200,
+      "APP_PORTS": [
+        3001,
+        3002,
+        3003,
+        3004
+      ],
+      "WARMUP_BURSTS": 2,
+      "BURSTS": 10,
+      "RUNS": 10,
+      "PAUSE_MS": 500,
+      "COLD_RETRIES": 3,
+      "order": "ABAB"
+    }
+  },
+  "modes": {
+    "baseline": {
+      "runs": 10,
+      "failedTotal": 0,
+      "dbQueries": {
+        "n": 10,
+        "median": 161.5,
+        "min": 146.5,
+        "max": 200,
+        "q1": 153.5,
+        "q3": 179
+      },
+      "p95Ms": {
+        "n": 10,
+        "median": 403.72047500001645,
+        "min": 371.53040000001783,
+        "max": 498.9540500000294,
+        "q1": 374.3214999999982,
+        "q3": 474.6444999999985
+      },
+      "failed": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "l1Share": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "l2Share": {
+        "n": 10,
+        "median": 0.17125,
+        "min": 0,
+        "max": 0.2675,
+        "q1": 0.0925,
+        "q3": 0.20750000000000002
+      },
+      "dbShare": {
+        "n": 10,
+        "median": 0.8075,
+        "min": 0.7324999999999999,
+        "max": 1,
+        "q1": 0.7675000000000001,
+        "q3": 0.895
+      },
+      "l2WaitCount": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "dbTimeoutCount": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "lockAcquired": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "lockWaits": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "lockTimeouts": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "poolWaitPeak": {
+        "n": 10,
+        "median": 40,
+        "min": 40,
+        "max": 40,
+        "q1": 40,
+        "q3": 40
+      }
+    },
+    "lock": {
+      "runs": 10,
+      "failedTotal": 0,
+      "dbQueries": {
+        "n": 10,
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "q1": 1,
+        "q3": 1
+      },
+      "p95Ms": {
+        "n": 10,
+        "median": 224.2336750000104,
+        "min": 151.1765000000014,
+        "max": 277.6594999999943,
+        "q1": 214.94094999998924,
+        "q3": 233.99689999999828
+      },
+      "failed": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "l1Share": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "l2Share": {
+        "n": 10,
+        "median": 0.995,
+        "min": 0.995,
+        "max": 0.995,
+        "q1": 0.995,
+        "q3": 0.995
+      },
+      "dbShare": {
+        "n": 10,
+        "median": 0.005,
+        "min": 0.005,
+        "max": 0.005,
+        "q1": 0.005,
+        "q3": 0.005
+      },
+      "l2WaitCount": {
+        "n": 10,
+        "median": 199,
+        "min": 187.5,
+        "max": 199,
+        "q1": 198.5,
+        "q3": 199
+      },
+      "dbTimeoutCount": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "lockAcquired": {
+        "n": 10,
+        "median": 1,
+        "min": 1,
+        "max": 1.5,
+        "q1": 1,
+        "q3": 1
+      },
+      "lockWaits": {
+        "n": 10,
+        "median": 199,
+        "min": 187.5,
+        "max": 199,
+        "q1": 198.5,
+        "q3": 199
+      },
+      "lockTimeouts": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      },
+      "poolWaitPeak": {
+        "n": 10,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "q1": 0,
+        "q3": 0
+      }
+    }
+  },
+  "paired": {
+    "pairs": 10,
+    "queriesSaved": {
+      "n": 10,
+      "median": 160.5,
+      "min": 145.5,
+      "max": 199,
+      "q1": 152.5,
+      "q3": 178
+    },
+    "p95AddedMs": {
+      "n": 10,
+      "median": -179.2515500000227,
+      "min": -323.4679999999971,
+      "max": -142.94140000001062,
+      "q1": -228.0749000000069,
+      "q3": -153.1617499999993
+    },
+    "perPair": [
+      {
+        "runs": [
+          1,
+          2
+        ],
+        "queriesSaved": 152.5,
+        "p95AddedMs": -323.4679999999971
+      },
+      {
+        "runs": [
+          3,
+          4
+        ],
+        "queriesSaved": 199,
+        "p95AddedMs": -158.74690000000555
+      },
+      {
+        "runs": [
+          5,
+          6
+        ],
+        "queriesSaved": 166,
+        "p95AddedMs": -165.2021500000119
+      },
+      {
+        "runs": [
+          7,
+          8
+        ],
+        "queriesSaved": 145.5,
+        "p95AddedMs": -198.28579999999783
+      },
+      {
+        "runs": [
+          9,
+          10
+        ],
+        "queriesSaved": 163.5,
+        "p95AddedMs": -142.94140000001062
+      },
+      {
+        "runs": [
+          11,
+          12
+        ],
+        "queriesSaved": 199,
+        "p95AddedMs": -153.1617499999993
+      },
+      {
+        "runs": [
+          13,
+          14
+        ],
+        "queriesSaved": 152.5,
+        "p95AddedMs": -193.30095000003348
+      },
+      {
+        "runs": [
+          15,
+          16
+        ],
+        "queriesSaved": 151,
+        "p95AddedMs": -264.9333500000357
+      },
+      {
+        "runs": [
+          17,
+          18
+        ],
+        "queriesSaved": 157.5,
+        "p95AddedMs": -228.0749000000069
+      },
+      {
+        "runs": [
+          19,
+          20
+        ],
+        "queriesSaved": 178,
+        "p95AddedMs": -151.3651499999978
+      }
+    ]
+  },
+  "perRun": [
+    {
+      "run": 1,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 153.5,
+      "p95Ms": 474.6444999999985,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.23249999999999998,
+      "dbShare": 0.7675000000000001,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 2,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 151.1765000000014,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 3,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 200,
+      "p95Ms": 374.3214999999982,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0,
+      "dbShare": 1,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 4,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 215.57459999999264,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 5,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 167,
+      "p95Ms": 399.1990500000102,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.165,
+      "dbShare": 0.835,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 6,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 233.99689999999828,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 196,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1.5,
+      "lockWaits": 196,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 7,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 146.5,
+      "p95Ms": 475.94529999999213,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.2675,
+      "dbShare": 0.7324999999999999,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 8,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 277.6594999999943,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 187.5,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 187.5,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 9,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 164.5,
+      "p95Ms": 374.15220000001136,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.1775,
+      "dbShare": 0.8225,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 10,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 231.21080000000075,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 11,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 200,
+      "p95Ms": 371.53040000001783,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0,
+      "dbShare": 1,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 12,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 218.36865000001853,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 13,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 153.5,
+      "p95Ms": 408.2419000000227,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.1275,
+      "dbShare": 0.7675000000000001,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 14,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 214.94094999998924,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 15,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 152,
+      "p95Ms": 498.9540500000294,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.2025,
+      "dbShare": 0.76,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 16,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 234.02069999999367,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 17,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 158.5,
+      "p95Ms": 441.11610000001383,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.20750000000000002,
+      "dbShare": 0.7925,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 18,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 213.04120000000694,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 198.5,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 198.5,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    },
+    {
+      "run": 19,
+      "mode": "baseline",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 179,
+      "p95Ms": 381.4638500000001,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.0925,
+      "dbShare": 0.895,
+      "l2WaitCount": 0,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 40
+    },
+    {
+      "run": 20,
+      "mode": "lock",
+      "bursts": 10,
+      "failedTotal": 0,
+      "dbQueries": 1,
+      "p95Ms": 230.09870000000228,
+      "failed": 0,
+      "l1Share": 0,
+      "l2Share": 0.995,
+      "dbShare": 0.005,
+      "l2WaitCount": 199,
+      "dbTimeoutCount": 0,
+      "lockAcquired": 1,
+      "lockWaits": 199,
+      "lockTimeouts": 0,
+      "poolWaitPeak": 0
+    }
+  ],
+  "checks": {
+    "runsExcluded": [],
+    "coldCheckFailures": 0,
+    "countMismatchBursts": 0,
+    "measuredBursts": 200,
+    "minPeakInFlight": 200,
+    "configsDifferOnlyInMode": true,
+    "p95PairsFinite": true
+  }
+}
