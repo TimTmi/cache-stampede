@@ -128,3 +128,11 @@ Kept: the run as a second-machine row next to the reported run, not as a replace
 Changed: when we re-checked these numbers for this entry (2026-12-06), the assistant found that the first comparison took the fastest-DB median (75 ms) over all 100 baseline bursts but the fastest-L2 median (110 ms) over only the 66 with L2 hits. Over the same 66 bursts the DB figure is 81 ms, as above. The finding stands.
 Rejected: nothing.
 By hand: Khoa looked over Minh's results to see that they were sensible, then had the assistant compare the two runs. Minh merged PR #18 with only a Copilot review, as we had merged PR #16 before a review.
+
+## 2026-12-06 — REPORT: repo link, Setup, Held fixed, Sources (B's half)
+Tool: Claude Code.
+Asked for: B's sections of `REPORT.md` (plan §5): the repo link on line 1, Setup (versions, both machines, dataset, load), Held fixed (contract §6 values and the cold-state procedure) and Sources (from `docs/sources.md`, as "claim: URL (read date)").
+Kept: Setup, Held fixed, Sources.
+Changed: nothing.
+Rejected: nothing.
+By hand: reviewed the written sections.
