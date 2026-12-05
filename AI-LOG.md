@@ -132,7 +132,7 @@ By hand: Khoa looked over Minh's results to see that they were sensible, then ha
 ## 2026-12-06 — REPORT: repo link, Setup, Held fixed, Sources (B's half)
 Tool: Claude Code.
 Asked for: B's sections of `REPORT.md` (plan §5): the repo link on line 1, Setup (versions, both machines, dataset, load), Held fixed (contract §6 values and the cold-state procedure) and Sources (from `docs/sources.md`, as "claim: URL (read date)").
-Kept: TODO after review.
-Changed: TODO after review.
-Rejected: TODO after review.
-By hand: TODO after review.
+Kept: Setup, Held fixed, Sources.
+Changed: nothing.
+Rejected: nothing.
+By hand: reviewed the written sections.
