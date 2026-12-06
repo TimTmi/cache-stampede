@@ -1,0 +1,1108 @@
+{
+  "startedAt": "2026-12-06T06:36:52.549Z",
+  "finishedAt": "2026-12-06T06:41:10.095Z",
+  "status": "complete",
+  "git": {
+    "commit": "285c371e3ed9372decbb99c2d7292177418cb81d",
+    "tag": "measure-v2",
+    "dirty": false
+  },
+  "machine": {
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cpuCount": 16,
+    "totalMemGiB": 15.3,
+    "os": "Linux 7.3.6-3-cachyos (linux/x64)",
+    "docker": "29.10.1",
+    "compose": "5.8.1",
+    "nodeHarness": "v26.13.1"
+  },
+  "images": {
+    "services": [
+      "cache-stampede-app:local",
+      "cache-stampede-app:local",
+      "cache-stampede-app:local",
+      "cache-stampede-app:local",
+      "postgres:17.12-alpine",
+      "redis:7.4.12-alpine"
+    ],
+    "appBase": "node:22.20.0-alpine"
+  },
+  "harness": {
+    "HOT_ID": 42,
+    "CONCURRENCY": 200,
+    "APP_PORTS": [
+      3001,
+      3002,
+      3003,
+      3004
+    ],
+    "WARMUP_BURSTS": 2,
+    "BURSTS": 10,
+    "RUNS": 10,
+    "PAUSE_MS": 500,
+    "COLD_RETRIES": 3,
+    "order": "ABAB"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "mode": "baseline",
+      "file": "run-01-baseline.jsonl",
+      "startedAt": "2026-12-06T06:37:00.273Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:37:13.707Z"
+    },
+    {
+      "run": 2,
+      "mode": "lock",
+      "file": "run-02-lock.jsonl",
+      "startedAt": "2026-12-06T06:37:13.707Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:37:25.610Z"
+    },
+    {
+      "run": 3,
+      "mode": "baseline",
+      "file": "run-03-baseline.jsonl",
+      "startedAt": "2026-12-06T06:37:25.611Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:37:38.802Z"
+    },
+    {
+      "run": 4,
+      "mode": "lock",
+      "file": "run-04-lock.jsonl",
+      "startedAt": "2026-12-06T06:37:38.803Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:37:50.916Z"
+    },
+    {
+      "run": 5,
+      "mode": "baseline",
+      "file": "run-05-baseline.jsonl",
+      "startedAt": "2026-12-06T06:37:50.917Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:38:04.196Z"
+    },
+    {
+      "run": 6,
+      "mode": "lock",
+      "file": "run-06-lock.jsonl",
+      "startedAt": "2026-12-06T06:38:04.196Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:38:16.048Z"
+    },
+    {
+      "run": 7,
+      "mode": "baseline",
+      "file": "run-07-baseline.jsonl",
+      "startedAt": "2026-12-06T06:38:16.048Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:38:28.874Z"
+    },
+    {
+      "run": 8,
+      "mode": "lock",
+      "file": "run-08-lock.jsonl",
+      "startedAt": "2026-12-06T06:38:28.874Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:38:40.825Z"
+    },
+    {
+      "run": 9,
+      "mode": "baseline",
+      "file": "run-09-baseline.jsonl",
+      "startedAt": "2026-12-06T06:38:40.825Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:38:53.805Z"
+    },
+    {
+      "run": 10,
+      "mode": "lock",
+      "file": "run-10-lock.jsonl",
+      "startedAt": "2026-12-06T06:38:53.805Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:39:05.357Z"
+    },
+    {
+      "run": 11,
+      "mode": "baseline",
+      "file": "run-11-baseline.jsonl",
+      "startedAt": "2026-12-06T06:39:05.357Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:39:18.355Z"
+    },
+    {
+      "run": 12,
+      "mode": "lock",
+      "file": "run-12-lock.jsonl",
+      "startedAt": "2026-12-06T06:39:18.356Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:39:30.387Z"
+    },
+    {
+      "run": 13,
+      "mode": "baseline",
+      "file": "run-13-baseline.jsonl",
+      "startedAt": "2026-12-06T06:39:30.387Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:39:43.940Z"
+    },
+    {
+      "run": 14,
+      "mode": "lock",
+      "file": "run-14-lock.jsonl",
+      "startedAt": "2026-12-06T06:39:43.940Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:39:55.308Z"
+    },
+    {
+      "run": 15,
+      "mode": "baseline",
+      "file": "run-15-baseline.jsonl",
+      "startedAt": "2026-12-06T06:39:55.309Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:40:08.546Z"
+    },
+    {
+      "run": 16,
+      "mode": "lock",
+      "file": "run-16-lock.jsonl",
+      "startedAt": "2026-12-06T06:40:08.547Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:40:19.896Z"
+    },
+    {
+      "run": 17,
+      "mode": "baseline",
+      "file": "run-17-baseline.jsonl",
+      "startedAt": "2026-12-06T06:40:19.897Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:40:33.278Z"
+    },
+    {
+      "run": 18,
+      "mode": "lock",
+      "file": "run-18-lock.jsonl",
+      "startedAt": "2026-12-06T06:40:33.278Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:40:45.350Z"
+    },
+    {
+      "run": 19,
+      "mode": "baseline",
+      "file": "run-19-baseline.jsonl",
+      "startedAt": "2026-12-06T06:40:45.351Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 0,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:40:58.049Z"
+    },
+    {
+      "run": 20,
+      "mode": "lock",
+      "file": "run-20-lock.jsonl",
+      "startedAt": "2026-12-06T06:40:58.050Z",
+      "configs": {
+        "app1": {
+          "instance": "app1",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app2": {
+          "instance": "app2",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app3": {
+          "instance": "app3",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        },
+        "app4": {
+          "instance": "app4",
+          "refillLock": 1,
+          "l1TtlMs": 60000,
+          "l2TtlMs": 60000,
+          "lockTtlMs": 2000,
+          "pollMs": 10,
+          "waitMaxMs": 2000,
+          "queryCostMs": 50,
+          "pgPoolSize": 17
+        }
+      },
+      "finishedAt": "2026-12-06T06:41:10.094Z"
+    }
+  ]
+}

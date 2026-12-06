@@ -50,7 +50,7 @@ Values (contract §6, recorded in each `meta.json`):
 - 4 app instances sharing one Redis and one Postgres. Container limits: Postgres 1.0 CPU / 512 MB,
   Redis 0.5 CPU / 256 MB, each app 0.5 CPU / 256 MB.
 - Query cost 50 ms (`pg_sleep`). `pg` pool size 10 per instance (40 in total). With 50 requests per
-  instance, baseline refills queue for the pool in about 5 rounds. This value shapes the p95 result strongly (see Limits).
+  instance, baseline refills queue for the pool in about 5 rounds. This value shapes the p95 result strongly (see Limits). It was varied only in a side experiment, `docs/side-pool-size.md`.
 - L1 and L2 TTL 60 s each. Bursts expire the key by deleting it, not by waiting for the TTL.
 - Lock: TTL 2000 ms, waiters poll L2 every 10 ms for at most 2000 ms, then query the DB themselves.
 - Hot key id 42; 200 concurrent requests per burst; 2 warm-up + 10 measured bursts per run;

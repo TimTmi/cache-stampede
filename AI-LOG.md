@@ -136,3 +136,11 @@ Kept: Setup, Held fixed, Sources.
 Changed: nothing.
 Rejected: nothing.
 By hand: reviewed the written sections.
+
+## 2026-12-06 — side experiment: `pg` pool size (`docs/side-pool-size.md`)
+Tool: Claude Code.
+Asked for: a way to test, without touching code, our explanation of why the lock lowers p95 (pool queueing), and our expectation that with no queueing it would add a few ms; then to run it and record it.
+Kept: three side runs on machine A at tag `measure-v2` from a clean worktree, changing only `PG_POOL_SIZE` from the environment: 13, 17 and 50 (`results/20261206-064110`, `-063652`, `-063209`). For pool 50, Postgres's `max_connections` was raised to 300 with an extra Compose file passed through `COMPOSE_FILE`, outside the repo; `meta.json` doesn't record it, so `docs/side-pool-size.md` and each folder's `NOTE.md` do. Baseline p95 fell 274.3 → 224.1 → 181.5 → 91.0 ms as the pool grew, while lock p95 stayed at 75–80 ms and queries saved stayed 199. The p95 medians and ABAB deltas were recomputed from the JSONL files without `summarize.js` and match.
+Changed: our own expectation. With no pool queue (`poolWaitPeak` 0) the lock still lowered p95, by 15.8 [2.5, 30.5] ms, instead of adding a few ms. CPU contention is our guess at the cause; CPU was not measured. The assistant's first draft of the side-experiment doc said baseline L2 share was 0% in all four runs; re-checking per burst showed a few baseline bursts with L2 hits (up to 50) that the medians hide, including 3 bursts in the reported run. Corrected before committing.
+Rejected: nothing.
+By hand: Khoa asked for the theory to be tested and chose to run it without code changes. The assistant suggested the free check from existing logs first (baseline's unqueued first round vs lock latencies, machine A: 64.9 vs 68.0 ms median). The Docker Desktop hypothesis for machine B was not tested (it needs Docker Engine inside WSL2 on Minh's machine). Results and documentation was reviewed.
