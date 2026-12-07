@@ -67,21 +67,33 @@ bursts that are left out of every summary.
 
 ## Results
 
-TODO: ≥5 runs, median and spread. Baseline vs change:
-PostgreSQL queries per expiry, p95 latency (ms) over the burst, hit rate per tier (L1, L2, DB)
-over the burst window. Say next to the table why L1 = 0 there: every L1 is empty when the burst
-starts, and all 200 requests check L1 before the first refill can fill it (contract §8).
+Median across 10 runs per mode `[min, max]` (IQR `q1, q3` for the reported run; each run = median of 10 measured bursts, 40,000 requests/machine).
+
+| Metric (per expiry burst) | Reported baseline (`20261202-100146`) | Reported lock (`20261202-100146`) | Second machine (`20261202-111812`, base → lock) |
+|---|---|---|---|
+| Postgres queries (`pg_stat_statements`) | 200 [200, 200] (IQR 200, 200) | **1 [1, 1]** (IQR 1, 1) | 161.5 [146.5, 200] → **1 [1, 1]** |
+| Burst p95 latency, ms | 274.3 [270.2, 275.3] (IQR 273.4, 275.0) | **75.2 [70.0, 83.5]** (IQR 73.7, 76.3) | 403.7 [371.5, 499.0] → **224.2 [151.2, 277.7]** |
+| Failed requests · burst L1 / L2 / DB | 0 · 0.0% / 0.0% / 100.0% | 0 · 0.0% / **99.5%** / **0.5%** | 0 → 0 · 0.0% / 17.1% / 80.8% → 0.0% / **99.5%** / **0.5%** |
+| `l2-wait` / `db-timeout` · `poolWaitPeak` | 0 / 0 · 40 [40, 40] | **199** / **0** · **0 [0, 0]** | 0 / 0 · 40 → **199 [187.5, 199]** / **0** · **0 [0, 0]** |
+| `lockAcquired` / `lockWaits` / `lockTimeouts` | 0 / 0 / 0 | 1 / 199 / 0 | 0 / 0 / 0 → 1 [1, 1.5] / 199 / 0 |
+
+Paired ABAB deltas (10 pairs): in `results/20261202-100146/summary.md`, the lock saved **199 [199, 199]** queries (−99.5%) and changed burst p95 by **−198.5 [−205.2, −186.7] ms** (IQR −201.3, −197.9). On the second machine (`results/20261202-111812/summary.md`), it saved **160.5 [145.5, 199]** queries and changed p95 by **−179.3 [−323.5, −142.9] ms** (IQR −228.1, −153.2). Both runs passed all checks (`0` cold-check failures, `0/200` `pg_stat_statements` ≠ app mismatches, `200` lowest peak in-flight, configs differ only in `REFILL_LOCK`).
+
+- **Why L1 = 0.0%:** every L1 is empty at burst start and all 200 requests check L1 before the first 50 ms DB refill finishes (contract §8). On the second machine, 15/200 bursts had late-arriving L1 hits hidden by the 0.0% median.
+- **Why p95 dropped (`docs/side-pool-size.md`):** baseline queued 50 reqs/instance through `PG_POOL_SIZE = 10` (~5 rounds of 50 ms, `poolWaitPeak = 40`). Raising the pool (`10 → 13 → 17 → 50`; `results/20261206-064110`, `-063652`, `-063209`) cut baseline p95 (`274.3 → 224.1 → 181.5 → 91.0 ms`, `poolWaitPeak` `40 → 37 → 33 → 0`) while lock p95 stayed `75.2–79.4 ms` and queries saved stayed `199`. Even with zero queueing (`pool = 50`), the lock still lowered p95 by **15.8 [2.5, 30.5] ms** (likely container CPU contention; unmeasured).
 
 ## Recommendation
 
-TODO: what changed and by how much, what it costs, and when **not** to use it.
+**Use a Redis refill lock** when multiple app instances share a hot key backed by a slow or pool-limited DB query: here it cut DB queries by 99.5% (`200 → 1`) and lowered burst p95 by nearly 200 ms by eliminating pool queueing.
+
+- **Costs & failure modes (even when p95 improves):** extra Redis traffic on every miss (`SET NX PX`, post-lock L2 double-check `GET`, Lua `DEL` for the winner; `10 ms` polling `GET`s from 199 waiters); ~75 lines of lock/poll/timeout code plus a Lua script (`app/src/redis.js`, `app/src/service.js`) needing tuning (`LOCK_TTL_MS`, `POLL_MS`, `WAIT_MAX_MS`); if the winner stalls/crashes past `WAIT_MAX_MS` (2000 ms), waiters block 2 s then fall back to Postgres together (delayed stampede); and a single Redis is unsafe under failover (`docs/sources.md` B3).
+- **When NOT to use it:** cheap/fast DB queries; low concurrency per key or mostly unique keys (extra Redis round-trips with no coalescing); a **single app instance** (in-process singleflight avoids Redis); or latency-sensitive paths on an uncontested DB where crash-wait timeouts are unacceptable. **Alternatives not measured:** per-instance singleflight (caps 4 instances at 4 queries without Redis), probabilistic early expiration, stale-while-revalidate.
 
 ## Limits of the measurement
 
-TODO: what would change the result. Include: hit rate is measured over the expiry burst only;
-steady-state hit rate (mixed keys, real TTLs) was not measured.
-Assumption: `pg_sleep` uses negligible CPU while it waits (the PostgreSQL docs only say the
-process sleeps), so the bottleneck is the app's `pg` pool, not Postgres CPU.
+- **Simulated expiry & burst-only hit rate:** synchronous delete across all 4 L1s and L2 differs from real staggered TTL expiry; steady-state hit rate (mixed keys, real TTLs) was not measured.
+- **Synthetic query cost & pool dependence:** `pg_sleep(0.05)` sleeps the session; we assume negligible CPU, so the bottleneck is `PG_POOL_SIZE = 10`/instance. Pool size (`docs/side-pool-size.md`; `pool = 50` also raised `max_connections` to 300 via an external Compose override not in `meta.json`) and `POLL_MS`/`WAIT_MAX_MS` strongly shape p95—a cheaper query or slower polling could make the lock add latency.
+- **Single host & machine sensitivity:** all 6 containers share one host. Absolute p95 ranges did not overlap across machines (`274.3 / 75.2 ms` Linux vs `403.7 / 224.2 ms` Win10 Docker Desktop), and the second machine saw a partial baseline stampede (`17.1%` L2 hits) and `tag: null` (`main` `aec80c1`, same code as `measure-v2`); both still agreed on `lock = 1` query and ~180–200 ms p95 reduction.
 
 ## Sources
 

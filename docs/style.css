@@ -1,0 +1,542 @@
+/* Deck-wide editorial light theme:
+   Warm cream canvas (#f6f5f0), deep charcoal ink (#132631),
+   deep teal (#127c82) for lock/safe/structure, vivid orange (#f26b1d) for stampede/emphasis. */
+
+:root {
+  --bg: #f6f5f0;
+  --ink: #132631;
+  --muted: #5a6b75;
+  --teal: #127c82;
+  --teal-dark: #0d5e63;
+  --orange: #f26b1d;
+  --hot: #e04f16;
+  --lock: #127c82;
+  --gold: #d95d16;
+  --mint: #e1efef;
+  --mint-deep: #cbe3e3;
+  --blush: #f8ebe6;
+  --blush-deep: #efd4c8;
+  --white: #ffffff;
+  --card: #ffffff;
+  --line: rgba(19, 38, 49, 0.18);
+}
+
+.slidev-layout {
+  color: var(--ink) !important;
+  background: var(--bg) !important;
+  font-family: var(--slidev-font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+  padding: 2.15rem 3.15rem 3.1rem !important;
+}
+
+.slidev-layout h1 {
+  font-family: var(--slidev-font-serif, 'Alfa Slab One', Georgia, serif) !important;
+  font-weight: 400 !important;
+  font-size: 2.18rem;
+  line-height: 1.18;
+  letter-spacing: 0;
+  margin-top: 0.08rem;
+  margin-bottom: 0.5rem;
+  color: var(--ink) !important;
+  opacity: 1 !important;
+}
+
+.slidev-layout h1 code {
+  font-family: var(--slidev-font-mono, 'JetBrains Mono', monospace);
+  background: var(--mint);
+  color: var(--teal);
+  border: 2px solid var(--teal);
+  border-radius: 10px;
+  padding: 0.05rem 0.45rem;
+  font-weight: 700;
+}
+
+.slidev-layout p,
+.slidev-layout li,
+.slidev-layout td {
+  color: var(--ink);
+}
+
+.slidev-layout strong,
+.slidev-layout b {
+  font-weight: 700;
+}
+
+/* Small editorial kicker above slide title */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--slidev-font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 0.25rem;
+}
+
+.kicker::before {
+  content: "✦";
+  color: var(--orange);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.muted {
+  color: var(--muted) !important;
+}
+.hot {
+  color: var(--hot) !important;
+}
+.lock {
+  color: var(--lock) !important;
+}
+.gold {
+  color: var(--gold) !important;
+}
+.teal {
+  color: var(--teal) !important;
+}
+.orange {
+  color: var(--orange) !important;
+}
+
+/* Hand-drawn curved orange underline under hero/accent words */
+.accent-underline {
+  position: relative;
+  display: inline-block;
+  color: var(--hot) !important;
+}
+.accent-underline::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.14em;
+  height: 0.24em;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 18' preserveAspectRatio='none'%3E%3Cpath d='M3 14 Q 100 1 197 12' stroke='%23f26b1d' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+
+.accent-underline-teal {
+  position: relative;
+  display: inline-block;
+  color: var(--teal) !important;
+}
+.accent-underline-teal::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.12em;
+  height: 0.22em;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 18' preserveAspectRatio='none'%3E%3Cpath d='M3 13 Q 100 2 197 11' stroke='%23f26b1d' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+
+/* Base editorial card */
+.card {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  padding: 0.85rem 1.05rem;
+  box-shadow: 4px 4px 0 var(--mint-deep);
+}
+.card.hot-edge {
+  background: var(--blush);
+  border-color: var(--orange);
+  box-shadow: 4px 4px 0 var(--blush-deep);
+}
+.card.lock-edge {
+  background: var(--mint);
+  border-color: var(--teal);
+  box-shadow: 4px 4px 0 var(--mint-deep);
+}
+.card.gold-edge {
+  background: var(--white);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--mint-deep);
+}
+
+/* Page 2 style: thick charcoal-bordered card with mint offset shadow */
+.card-thick {
+  background: var(--blush);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 0.95rem 1.2rem;
+  box-shadow: 5px 5px 0 var(--mint-deep);
+}
+.card-thick.is-mint {
+  background: var(--mint);
+}
+.card-thick.is-white {
+  background: var(--white);
+}
+
+/* Page 2 style: organic soft-mint banner */
+.mint-banner {
+  background: var(--mint);
+  border: 2px solid var(--mint-deep);
+  border-radius: 26px;
+  padding: 1.2rem 1.65rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.mint-banner-icon {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 16px;
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  color: var(--orange);
+  font-family: var(--slidev-font-serif, 'Alfa Slab One', serif);
+  font-size: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 3px 3px 0 var(--teal);
+}
+.mint-banner-divider {
+  width: 3px;
+  align-self: stretch;
+  background: var(--teal);
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Page 3 style: floating pill-headed step cards */
+.step-card {
+  position: relative;
+  background: var(--white);
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  padding: 1.45rem 0.95rem 0.85rem;
+  box-shadow: 4px 4px 0 var(--mint-deep);
+}
+.step-card.is-hot {
+  border-color: var(--orange);
+  background: var(--blush);
+  box-shadow: 4px 4px 0 var(--blush-deep);
+}
+.step-card.is-mint {
+  background: var(--mint);
+}
+.step-pill {
+  position: absolute;
+  top: -0.92rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--teal);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.16rem 0.85rem 0.16rem 0.24rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.step-card.is-hot .step-pill {
+  background: var(--orange);
+}
+.step-num {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+.step-card.is-hot .step-num {
+  color: var(--orange);
+}
+
+/* Page 4 style: dashed teal box with floating top pill tag */
+.card-dashed {
+  position: relative;
+  background: var(--white);
+  border: 2.2px dashed var(--teal);
+  border-radius: 14px;
+  padding: 0.95rem 0.9rem 0.7rem;
+}
+.dashed-tag {
+  position: absolute;
+  top: -0.72rem;
+  left: 0.8rem;
+  background: var(--teal);
+  color: #ffffff;
+  font-family: var(--slidev-font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.58rem;
+  border-radius: 999px;
+}
+.card-dashed.is-hot {
+  border-color: var(--orange);
+}
+.card-dashed.is-hot .dashed-tag {
+  background: var(--orange);
+}
+
+/* Floating header pill for 2-column / 3-column editorial cards */
+.card-with-tab {
+  position: relative;
+  padding-top: 1.35rem !important;
+}
+.card-tab {
+  position: absolute;
+  top: -0.88rem;
+  left: 1rem;
+  background: var(--teal);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.16rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.card-tab.is-hot {
+  background: var(--orange);
+}
+.card-tab.is-ink {
+  background: var(--ink);
+}
+
+/* Page 3 / 4 orange double chevron connector */
+.chevron-sep {
+  color: var(--orange);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+  user-select: none;
+}
+
+/* Page 4 & 5 crisp editorial table with solid teal header */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  font-size: 0.83rem;
+}
+.ref-table thead th {
+  background: var(--teal);
+  color: #ffffff !important;
+  font-weight: 700;
+  padding: 0.36rem 0.58rem;
+  border: 1.5px solid var(--ink);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.ref-table tbody td {
+  padding: 0.32rem 0.58rem;
+  border: 1px solid rgba(19, 38, 49, 0.22);
+  color: var(--ink);
+}
+.ref-table tbody tr:nth-child(even) td {
+  background: rgba(225, 239, 239, 0.34);
+}
+
+/* Page 6 orange numbered pill badge & horizontal comparison bars */
+.num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--orange);
+  color: #ffffff;
+  font-family: var(--slidev-font-serif, 'Alfa Slab One', serif);
+  font-size: 0.86rem;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+.teal-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal);
+  color: #ffffff;
+  font-family: var(--slidev-font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.18rem 0.68rem;
+  border-radius: 999px;
+  line-height: 1.15;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-family: var(--slidev-font-mono, monospace);
+}
+.bar-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(19, 38, 49, 0.09);
+  overflow: hidden;
+  border: 1px solid rgba(19, 38, 49, 0.14);
+}
+.bar-hot {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--orange);
+}
+.bar-lock {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+/* Page 8 soft-mint terminal box */
+.terminal-box {
+  background: var(--mint);
+  border: 2px solid var(--teal);
+  border-radius: 14px;
+  padding: 0.68rem 1rem;
+  font-family: var(--slidev-font-mono, monospace);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--mint-deep);
+}
+
+/* Page 7 editorial list with orange 4-point star bullets */
+.star-list {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin: 0;
+}
+.star-list li {
+  position: relative;
+  padding-left: 1.35rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.42;
+}
+.star-list li::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  top: 0.02rem;
+  color: var(--orange);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.star-list.is-teal li::before {
+  color: var(--teal);
+}
+
+/* Soft mint pill bar for protocol chips (Slide 5) */
+.pill-bar {
+  background: var(--mint);
+  border: 1.5px solid var(--mint-deep);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.14rem 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1.5px solid var(--teal);
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* Two-column vertical teal divider (Slide 11, Page 7 style) */
+.split-cols {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+.split-divider {
+  background: var(--teal);
+  border-radius: 999px;
+  opacity: 0.55;
+}
+
+/* Bottom source path & page counter — guaranteed clear of content */
+.src {
+  position: absolute;
+  left: 3.15rem;
+  bottom: 0.9rem;
+  max-width: 78%;
+  font-family: var(--slidev-font-mono, monospace);
+  font-size: 0.66rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-num {
+  position: absolute;
+  right: 3.15rem;
+  bottom: 0.9rem;
+  font-family: var(--slidev-font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.06em;
+}
+
+/* Inline code on light cream background */
+.slidev-layout code {
+  font-family: var(--slidev-font-mono, 'JetBrains Mono', monospace);
+  background: rgba(18, 124, 130, 0.1);
+  color: var(--teal-dark);
+  border-radius: 5px;
+  padding: 0.04rem 0.3rem;
+  font-size: 0.88em;
+  font-weight: 600;
+}
+
+.card.hot-edge code,
+.card-thick code {
+  background: rgba(242, 107, 29, 0.12);
+  color: #a93b0b;
+}
+
+.terminal-box code {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--teal-dark);
+}
+
+/* Seamless blending for cream-background illustrations */
+.hero-art {
+  display: block;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+/* Title slide rule */
+.title-rule {
+  height: 2.5px;
+  background: var(--teal);
+  border-radius: 999px;
+  flex: 1;
+}
