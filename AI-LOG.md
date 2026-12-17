@@ -54,8 +54,8 @@ By hand: stopped local `postgresql-x64-15` service on port 5432, restarted Docke
 Tool: Claude Code.
 Asked for: B's day-1 work from plan §2a: the stats module with tests, the burst runner per contract §7, and a stub of the app so the harness can run before A's app exists.
 Kept: `harness/stats.js` (nearest-rank p95, median, quartiles, per-tier shares) and its 9 tests; the burst runner, HTTP client and Redis/Postgres backend; the stub, kept only until the Wed Dec 2 gate.
-Changed: nothing yet; waiting for A's review.
-Rejected: nothing yet.
+Changed: the "L1 share is 0 by construction" claim in By hand below turned out wrong against the real app (see the `npm run measure` entry: late L1 hits on a fresh process, fixed with warm-up bursts and contract §8). The claim is left as written so the record shows it.
+Rejected: nothing in the code; the stub was deleted at the integration gate, as planned (see that entry).
 By hand: chose the stats definitions at kickoff (plan §0.3) before any numbers existed; settled the package.json ownership with A. Ran the stub end to end (peak in-flight 200, pg count = app count, baseline 200 queries vs lock 1) and a forced cold-check failure (3 logged attempts, then the run aborts), checked its Redis calls against the installed client (`node_modules/@redis/client`, v6.4.0). Running against the stub showed the L1 share inside a burst is 0 in both modes by construction (all 200 requests arrive before any L1 fill). Decided with A to report per-tier hit rate over the burst window only, explain why L1 = 0 there, and list steady-state hit rate under Limits (contract §8).
 
 ## 2026-12-01 — `npm run measure` orchestration (`scripts/measure.js`)
@@ -168,3 +168,11 @@ Kept: a cut of 1,778 → 1,539 words (about 13.5%): repeated text removed (run c
 Changed: two rewordings that changed a claim, not just its length. Limits said "`pg_sleep(0.05)` sleeps without using CPU", which turned our stated assumption back into a fact that the cited `pg_sleep` doc does not support: the same mistake as M2 in the fact-check entry. "Why p95 dropped" said "baseline p95 is mostly pool queueing", a conclusion the original did not state. Both were restored to the original meaning ("we assume negligible CPU"; "queued for the pool (~5 rounds of 50 ms, `poolWaitPeak = 40`)"). **How we caught it:** Khoa asked whether the changes were significant. The assistant compared its edits with the old text and found the two.
 Rejected: restoring three smaller losses (about 70 words) that the assistant listed: read dates next to each source, the node-redis note that the old `SET` options shape is deprecated (only `quit()` is still mentioned), and "only `results/` and `.md` files differ" in the machines table (now "code identical to `measure-v2`"). We kept the shorter version.
 By hand: Khoa asked for the cut, asked whether the changes mattered, and checked the final version.
+
+## 2026-12-17 — submission check and `SELF_ASSESSMENT_REPORT.md` draft
+Tool: Claude Code.
+Asked for: whether the repo is ready to zip and submit, checked against the brief's checklist.
+Kept: the finding that `SELF_ASSESSMENT_REPORT.md` was still the empty template (a missing one costs −10); the assistant's draft of it, with one evidence line per criterion and a "What we did not manage" section. The assistant's checks: repo public (`gh repo view`), working tree clean and in sync with `origin/main`, `measure-v2` pushed (`git ls-remote --tags`), the `TALK.md` link opens. For the slides, it extracted the text of `slides.pdf` and searched `results/` for every number in it: all were found except our student IDs. That check only shows each number appears in some log, not that it is quoted in the right place.
+Changed: the draft listed the stale harness-core entry above ("Changed: nothing yet; waiting for A's review") as a gap. We filled that entry in from what the later entries already record and dropped the line from the self-assessment.
+Rejected: nothing.
+By hand: Khoa asked for the check and for this AI-LOG update. The assistant could not read the video's length; Khoa watched the recording and confirmed it is within 8 minutes with both members presenting. Khoa raised the claimed total from the draft's 88 to 90: criterion 1 to 15 (every 13–15 descriptor met, the one-difference rule checked by the harness on every run) and criterion 4 to 14 (video checked). Criterion 2 was left at 25, since a grader's run on other hardware may fall outside our reported spread.
